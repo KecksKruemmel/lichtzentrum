@@ -1,0 +1,49 @@
+buildscript {
+	repositories {
+		maven { url = 'https://maven.fabricmc.net/' }
+		mavenCentral()
+	}
+	dependencies {
+		classpath "net.fabricmc:fabric-loom:${loom_version}"
+	}
+}
+
+def target = new Properties()
+file("versions/${mc}.properties").withInputStream { target.load(it) }
+def remap = target.remap.toBoolean()
+apply plugin: remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = '1.0.0'
+base { archivesName = "kecks-licht-${target.name}" }
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'keckslicht-gametest'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+		clearRunDirectory = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mc}"
+	if (remap) {
+		mappings loom.officialMojangMappings()
+		modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+		modGametestImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabric_api}"
+	} else {
+		implementation 'net.fabricmc:fabric-loader:0.20.1'
+		gametestImplementation "net.fabricmc.fabric-api:fabric-api:${target.fabric_api}"
+	}
+}
+
+processResources {
+	def props = [version: project.version, range: target.range, java: target.java]
+	inputs.properties props
+	filesMatching('fabric.mod.json') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+compileJava.options.release = target.java.toInteger()

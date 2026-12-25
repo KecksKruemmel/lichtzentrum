@@ -1,0 +1,11 @@
+bin/
+minecraft/build/
+minecraft/.gradle/
+minecraft/run*/
+*.log
+.env
+*.key
+credentials*
+node_modules/
+.venv/
+__pycache__/

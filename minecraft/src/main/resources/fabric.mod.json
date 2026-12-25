@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "keckslicht",
+  "version": "${version}",
+  "name": "Kecks Licht",
+  "description": "Meldet Leben, Hunger, Luft und Umgebung an das Lichtzentrum auf diesem PC. Verändert nichts im Spiel und schickt nichts ins Netz.",
+  "authors": ["KecksKruemmel"],
+  "environment": "client",
+  "entrypoints": { "client": ["de.keckskruemmel.keckslicht.KecksLicht"] },
+  "depends": { "fabricloader": ">=0.14", "minecraft": "${range}", "java": ">=${java}" }
+}
