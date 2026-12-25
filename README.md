@@ -15,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/KecksKruemmel/lichtzentrum/releases/latest/download/Lichtzentrum.exe"><img src="docs/brand/dl_peach.webp" height="46" alt="Lichtzentrum herunterladen"></a>
   <a href="https://discord.gg/bPB3p9ranD"><img src="docs/brand/discord.webp" height="46" alt="Discord"></a>
 </p>
 
@@ -65,7 +66,13 @@ Die App liest keinen Speicher von Spielen und greift nicht in sie ein. Bei Spiel
 
 Für CS2 legt die App eine Datei in den Spielordner, bei BeamNG trägt sie drei Zeilen in die Einstellungen ein. Wenn du das Spiele-Licht ausschaltest, nimmt sie beides wieder weg.
 
-## Bauen und installieren
+## Installieren
+
+Lade die [`Lichtzentrum.exe`](https://github.com/KecksKruemmel/lichtzentrum/releases/latest/download/Lichtzentrum.exe) herunter und starte sie. Mehr Dateien braucht sie nicht. Beende vorher SignalRGB und andere Lichtprogramme, sonst schreiben zwei gleichzeitig auf die Lampen.
+
+Die Datei ist nicht signiert, deshalb warnt Windows beim ersten Start vielleicht. Wenn du ihr nicht traust, bau sie selbst.
+
+## Selbst bauen
 
 Du brauchst nichts extra, der Compiler steckt schon in Windows.
 
