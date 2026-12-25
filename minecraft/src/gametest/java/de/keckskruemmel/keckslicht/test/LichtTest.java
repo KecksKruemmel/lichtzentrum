@@ -32,6 +32,18 @@ public class LichtTest implements FabricClientGameTest {
 				context.waitTicks(80);
 				world.getServer().runCommand("damage @p 10");
 				expect(context, "\"leben\":0.5");
+				world.getServer().runCommand("effect give @p minecraft:poison 20");
+				expect(context, "\"gift\":true", "\"wither\":false");
+				world.getServer().runCommand("effect clear @p");
+				world.getServer().runCommand("effect give @p minecraft:instant_health 1 4");
+				world.getServer().runCommand("effect give @p minecraft:wither 20");
+				expect(context, "\"gift\":false", "\"wither\":true");
+				world.getServer().runCommand("effect clear @p");
+				world.getServer().runCommand("effect give @p minecraft:resistance 600 4");
+				world.getServer().runCommand("execute as @p at @p run fill ~ ~ ~ ~ ~1 ~ minecraft:powder_snow");
+				expect(context, "\"frost\":1.00");
+				world.getServer().runCommand("execute as @p at @p run fill ~ ~ ~ ~ ~1 ~ minecraft:lava");
+				expect(context, "\"lava\":true", "\"feuer\":true");
 				world.getServer().runCommand("experience add @p 5 levels");
 				expect(context, "\"level\":5");
 				world.getServer().runCommand("execute as @p at @p run fill ~-1 ~ ~-1 ~1 ~3 ~1 minecraft:water");

@@ -17,6 +17,8 @@ sealed class Game
     public string Name = "", Kind = "schuetze", Team = "";
     public bool Alive, Planted, Reload, Smoke, Left, Right, Brake, Reverse, Hot, Wet, Shift;
     public double Health, Fill, Extra, Flash, Burn;
+    public bool Lava, Poison, Wither;
+    public double Frost;
     public double Light = 1;
     public string World = "";
     public int Kills, Heads, Hits, Level;
@@ -118,10 +120,14 @@ sealed class Game
         g.Alive = g.Health > 0;
         g.Burn = Text(m, "feuer") == "True" ? 1 : 0;
         g.Wet = Text(m, "wasser") == "True";
+        g.Lava = Text(m, "lava") == "True";
+        g.Poison = Text(m, "gift") == "True";
+        g.Wither = Text(m, "wither") == "True";
+        g.Frost = Unit(Number(m, "frost"));
         return g;
     }
 
-    public const double SampleTime = 10;
+    public static double SampleTime(int which) { return which == 0 ? 15 : which == 4 ? 20 : 10; }
     public static readonly string[] Samples = { "CS2", "WAR THUNDER PANZER", "WAR THUNDER FLUG", "BEAMNG", "MINECRAFT", "BILD" };
     public static Game Sample(int which, double t)
     {
@@ -136,7 +142,9 @@ sealed class Game
                 g.Kills = t > 3.5 ? t > 5.5 ? 2 : 1 : 0;
                 g.Heads = t > 5.5 ? 1 : 0;
                 g.Planted = t > 6 && t < 8.5;
-                g.Cue = t > 8.5 ? "entschärft" : "";
+                g.Cue = t > 8.5 && t < 11 ? "entschärft" : "";
+                g.Smoke = t > 11 && t < 12.5;
+                g.Burn = t > 12.5 && t < 14 ? 1 : 0;
                 break;
             case 1:
                 g.Kind = "panzer";
@@ -163,14 +171,18 @@ sealed class Game
                 break;
             case 4:
                 g.Kind = "block";
-                g.World = t > 7.5 ? "nether" : "";
+                g.World = t > 7.5 && t < 11.5 ? "nether" : "";
                 g.Light = t < 2 ? 1 : 0.25;
                 g.Wet = t > 3 && t < 5;
                 g.Extra = t > 3 && t < 5 ? 1 - (t - 3) / 2.5 : 1;
-                g.Health = t < 5 ? 1 : t < 6 ? 0.55 : 0.2;
+                g.Health = t < 5 ? 1 : t < 6 ? 0.55 : t < 7.5 ? 0.2 : 0.8;
                 g.Fill = 0.7;
                 g.Level = t > 1.2 ? 1 : 0;
-                g.Burn = t > 8.3 ? 1 : 0;
+                g.Burn = t > 8.3 && t < 11 ? 1 : 0;
+                g.Lava = t > 9.6 && t < 11;
+                g.Frost = t > 12 && t < 14.5 ? Unit((t - 12) / 1.6) : 0;
+                g.Poison = t > 15 && t < 17;
+                g.Wither = t > 17.5 && t < 19.5;
                 break;
             default: g.Kind = "bild"; break;
         }
@@ -323,7 +335,7 @@ sealed class Games
         new Thread(() =>
         {
             var clock = Stopwatch.StartNew();
-            while (sample == next && mine == round && clock.Elapsed.TotalSeconds < Game.SampleTime)
+            while (sample == next && mine == round && clock.Elapsed.TotalSeconds < Game.SampleTime(next - 1))
             {
                 lock (desk)
                     if (sample == next)

@@ -301,7 +301,7 @@ static class Pruefung
         Check("CS2: Rundenende", Game.Cs2(Shot(50).Replace("\"phase\":\"live\"}", "\"phase\":\"over\",\"win_team\":\"CT\"}")).Cue == "sieg" && Game.Cs2(Shot(50).Replace("\"round\":{", "\"round\":{\"bomb\":\"exploded\",")).Cue == "explosion");
         bool fine = true;
         for (int k = 0; k < Game.Samples.Length; k++)
-            for (double t = 0; t < Game.SampleTime; t += 0.1)
+            for (double t = 0; t < Game.SampleTime(k); t += 0.1)
                 foreach (double strong in new[] { 0, 0.5, 1 })
                 {
                     var scene = Fx.Demo(new Rgb(1, 0.5, 0.3), new Rgb(0.2, 0.1, 0.9), 0.8, t);
@@ -309,8 +309,8 @@ static class Pruefung
                     scene.Shown *= strong;
                     scene.Partner *= strong;
                     var g = scene.Play.Now = Game.Sample(k, t);
-                    scene.Play.Health = g.Health; scene.Play.Fill = g.Fill; scene.Play.Extra = g.Extra; scene.Play.Light = g.Light; scene.Play.Burn = g.Burn;
-                    scene.Play.CueAge = t % 2; scene.Play.Hurt = t % 1; scene.Play.Punch = t % 0.7; scene.Play.Head = t % 0.9;
+                    scene.Play.Health = g.Health; scene.Play.Fill = g.Fill; scene.Play.Extra = g.Extra; scene.Play.Light = g.Light; scene.Play.Ease(g, 99);
+                    scene.Play.CueAge = t % 2; scene.Play.Hurt = t % 1; scene.Play.Punch = t % 0.7; scene.Play.Head = t % 0.9; scene.Play.Fall = t % 0.8;
                     for (int i = 0; i < 44; i++)
                     {
                         var c = Fx.Lamp("spiel", scene, Tune.Plain, i % 8 / 7.0, i / 8 / 5.0, i > 40, i > 40 ? 1 + i % 2 : i % 2 * 3, i);
@@ -318,6 +318,34 @@ static class Pruefung
                     }
                 }
         Check("alle Spielarten im Rahmen", fine);
+        Action<string, Game, Func<Rgb, bool>> covers = (name, state, right) =>
+        {
+            int good = 0, all = 0;
+            for (double t = 0; t < 4; t += 0.07)
+            {
+                var scene = Fx.Demo(new Rgb(0.2, 0.4, 1), new Rgb(0.1, 1, 0.3), 0.8, t);
+                scene.Play.Now = state;
+                scene.Play.Ease(state, 99);
+                for (int k = 0; k < 4; k++)
+                    for (int i = 0; i < (k == 1 || k == 2 ? 1 : 24); i++, all++)
+                        if (right(Fx.Lamp("spiel", scene, Tune.Plain, i % 8 / 7.0, i / 8 / 2.0, k == 1 || k == 2, k, i))) good++;
+            }
+            Check(name + " auf allen Lampen (" + good + " von " + all + ")", good == all);
+        };
+        foreach (string kind in new[] { "schuetze", "block" })
+            covers("Feuer in " + kind, new Game { Kind = kind, Alive = true, Health = 1, Fill = 1, Burn = 1 }, c => c.R > 0.25 && c.R > c.G * 1.2 && c.R > c.B * 3);
+        covers("Lava", new Game { Kind = "block", Alive = true, Health = 1, Burn = 1, Lava = true }, c => c.R > 0.6 && c.B < 0.1);
+        covers("Frost", new Game { Kind = "block", Alive = true, Health = 1, Frost = 1 }, c => c.B > 0.7 && c.B > c.R);
+        covers("Gift", new Game { Kind = "block", Alive = true, Health = 1, Poison = true }, c => c.G > c.R && c.G > c.B * 2);
+        covers("Verdorren", new Game { Kind = "block", Alive = true, Health = 1, Wither = true }, c => c.Max < 0.6);
+        var ember = new Play();
+        var burning = new Game { Alive = true, Burn = 1 };
+        ember.Ease(burning, 0.03);
+        bool lit = ember.Burn == 1, glows = ember.Ease(new Game { Alive = true }, 0.4) && ember.Burn > 0.5;
+        for (int i = 0; i < 30; i++) ember.Ease(new Game { Alive = true }, 0.066);
+        Check("Feuer fängt sofort, glüht nach und geht aus", lit && glows && ember.Burn == 0 && !ember.Ease(new Game { Alive = true }, 0.066));
+        var sick = Game.Minecraft("{\"spiel\":\"minecraft\",\"leben\":1,\"lava\":true,\"gift\":true,\"wither\":true,\"frost\":0.5}");
+        Check("Minecraft: Lava, Gift, Verdorren, Frost", sick.Lava && sick.Poison && sick.Wither && sick.Frost == 0.5);
     }
 
     static void Looks()

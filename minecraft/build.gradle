@@ -13,7 +13,7 @@ file("versions/${mc}.properties").withInputStream { target.load(it) }
 def remap = target.remap.toBoolean()
 apply plugin: remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '1.0.0'
+version = '1.1.0'
 base { archivesName = "kecks-licht-${target.name}" }
 
 fabricApi {

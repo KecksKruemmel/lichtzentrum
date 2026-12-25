@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.level.Level;
 
 public final class KecksLicht implements ClientModInitializer {
@@ -58,8 +59,14 @@ public final class KecksLicht implements ClientModInitializer {
 		LocalPlayer p = mc.player;
 		if (p == null || mc.level == null) return MENU;
 		String world = mc.level.dimension() == Level.NETHER ? "nether" : mc.level.dimension() == Level.END ? "end" : "";
-		return String.format(Locale.ROOT, "{\"spiel\":\"minecraft\",\"leben\":%.3f,\"hunger\":%.2f,\"luft\":%.2f,\"licht\":%.2f,\"level\":%d,\"welt\":\"%s\",\"feuer\":%b,\"wasser\":%b}",
+		return String.format(Locale.ROOT, "{\"spiel\":\"minecraft\",\"leben\":%.3f,\"hunger\":%.2f,\"luft\":%.2f,\"licht\":%.2f,\"level\":%d,\"welt\":\"%s\",\"feuer\":%b,\"wasser\":%b,\"lava\":%b,\"frost\":%.2f,\"gift\":%b,\"wither\":%b}",
 			p.getHealth() / Math.max(1f, p.getMaxHealth()), p.getFoodData().getFoodLevel() / 20f, Math.max(0, p.getAirSupply()) / (float) Math.max(1, p.getMaxAirSupply()),
-			mc.level.getMaxLocalRawBrightness(p.blockPosition()) / 15f, p.experienceLevel, world, p.isOnFire(), p.isUnderWater());
+			mc.level.getMaxLocalRawBrightness(p.blockPosition()) / 15f, p.experienceLevel, world, p.isOnFire(), p.isUnderWater(),
+			p.isInLava(), p.getPercentFrozen(), has(p, "poison"), has(p, "wither"));
+	}
+
+	private static boolean has(LocalPlayer p, String effect) {
+		for (MobEffectInstance e : p.getActiveEffects()) if (e.getDescriptionId().equals("effect.minecraft." + effect)) return true;
+		return false;
 	}
 }

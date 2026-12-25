@@ -26,6 +26,7 @@ static class Program
     static Engine engine;
     static Application app;
     static Panel panel;
+    static Plain plain;
     static Forms.NotifyIcon tray;
     static DispatcherTimer saving, planning, watching;
     static DateTime checkedAt = DateTime.Now, cycledAt = DateTime.Now;
@@ -53,7 +54,11 @@ static class Program
     {
         hidden = !connected;
         app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        engine = new Engine(File.Exists(file) ? State.Load(File.ReadAllText(file)) : new State(), connected);
+        string text = File.Exists(file) ? File.ReadAllText(file) : null;
+        var start = text == null ? new State() : State.Load(text);
+        if (text != null && !text.Contains("stil=")) start.Retro = true;
+        Sprache.Set(start.Language);
+        engine = new Engine(start, connected);
         saving = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.4) };
         saving.Tick += (s, e) => Save();
         engine.Changed += () => app.Dispatcher.BeginInvoke(new Action(() => { saving.Stop(); saving.Start(); Follow(); }));
@@ -83,6 +88,24 @@ static class Program
         app.Run();
     }
 
+    static void Show()
+    {
+        bool retro = engine.State.Retro;
+        Ton.Set(!retro, engine.State.Theme);
+        if (retro)
+        {
+            if (plain != null) plain.Hide();
+            if (panel == null) panel = new Panel(engine, hidden, games);
+            panel.Open();
+        }
+        else
+        {
+            if (panel != null) panel.Hide();
+            if (plain == null) plain = new Plain(engine, hidden, games);
+            plain.Open();
+        }
+    }
+
     static void Plan()
     {
         DateTime now = DateTime.Now;
@@ -100,6 +123,13 @@ static class Program
     static void Follow()
     {
         var s = engine.State;
+        if (s.Language != Sprache.Wahl)
+        {
+            Sprache.Set(s.Language);
+            tray.ContextMenuStrip = Menu();
+        }
+        if ((plain != null && plain.IsVisible && s.Retro) || (panel != null && panel.IsVisible && !s.Retro)) Show();
+        else if (plain != null && !s.Retro) Ton.Set(true, s.Theme);
         strokes.Listen(engine.Listening);
         games.Mute(s.Mute);
         games.Listen(s.Games, !hidden);
@@ -205,29 +235,34 @@ static class Program
 
     static void Submenu(Forms.ContextMenuStrip menu, string title, string[] names, string[] commands, Func<int, bool> active)
     {
-        var top = new Forms.ToolStripMenuItem(title) { ForeColor = text };
+        var top = new Forms.ToolStripMenuItem(Sprache.T(title)) { ForeColor = text };
         for (int i = 0; i < names.Length; i++)
         {
             string command = commands[i];
-            top.DropDownItems.Add(new Forms.ToolStripMenuItem(names[i], null, (s, e) => Execute(command)) { ForeColor = text });
+            top.DropDownItems.Add(new Forms.ToolStripMenuItem(Sprache.T(names[i]), null, (s, e) => Execute(command)) { ForeColor = text });
         }
         menu.Opening += (s, e) => { for (int i = 0; i < names.Length; i++) ((Forms.ToolStripMenuItem)top.DropDownItems[i]).Checked = active(i); };
         menu.Items.Add(top);
     }
 
-    static void Tray()
+    static Forms.ContextMenuStrip Menu()
     {
         var menu = new Forms.ContextMenuStrip { Renderer = new Forms.ToolStripProfessionalRenderer(new Dark()) { RoundedEdges = false }, ForeColor = text };
-        menu.Items.Add("Öffnen", null, (s, e) => Execute("zeigen"));
-        menu.Items.Add("Licht an/aus", null, (s, e) => Execute("toggle"));
+        menu.Items.Add(Sprache.T("Öffnen"), null, (s, e) => Execute("zeigen"));
+        menu.Items.Add(Sprache.T("Licht an/aus"), null, (s, e) => Execute("toggle"));
         menu.Items.Add(new Forms.ToolStripSeparator());
         Submenu(menu, "Szene", State.SceneNames.Select(Title).ToArray(), State.SceneNames.Select(n => "szene " + n).ToArray(), i => engine.State.On && engine.State.Matches(engine.State.Scenes[i]));
         Submenu(menu, "Effekt", State.Effects.Select(Title).ToArray(), State.Effects.Select(n => "effekt " + n).ToArray(), i => engine.State.Effect == State.Effects[i]);
         int[] naps = { 15, 30, 60, 90, 0 };
-        Submenu(menu, "Schlummer", naps.Select(n => n == 0 ? "Aus" : n + " Minuten").ToArray(), naps.Select(n => "schlummer " + n).ToArray(), i => naps[i] == 0 && engine.Napping == 0);
+        Submenu(menu, "Schlummer", naps.Select(n => n == 0 ? "Aus" : Sprache.F("{0} Minuten", n)).ToArray(), naps.Select(n => "schlummer " + n).ToArray(), i => naps[i] == 0 && engine.Napping == 0);
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Beenden", null, (s, e) => Execute("ende"));
-        tray = new Forms.NotifyIcon { Text = "Lichtzentrum", Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), ContextMenuStrip = menu, Visible = true };
+        menu.Items.Add(Sprache.T("Beenden"), null, (s, e) => Execute("ende"));
+        return menu;
+    }
+
+    static void Tray()
+    {
+        tray = new Forms.NotifyIcon { Text = "Lichtzentrum", Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location), ContextMenuStrip = Menu(), Visible = true };
         tray.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) Execute("zeigen"); };
     }
 
@@ -285,10 +320,13 @@ static class Program
             case "weiter": engine.Rest(false); break;
             case "cover": engine.Cover(words.Length == 3 && State.IsHex(words[1]) && State.IsHex(words[2]) ? new[] { words[1], words[2] } : null); break;
             case "zeigen":
-                if (panel == null) panel = new Panel(engine, hidden, games);
-                panel.Open();
+                Show();
                 break;
-            case "foto": if (hidden && panel != null) panel.Shoot(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "bilder", State.CleanName(value) + ".png")); break;
+            case "foto":
+                string picture = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "bilder", State.CleanName(value) + ".png");
+                if (hidden && Lettering.Plain && plain != null) plain.Shoot(picture);
+                else if (hidden && panel != null) panel.Shoot(picture);
+                break;
             case "ende":
                 Leave();
                 strokes.Listen(false);

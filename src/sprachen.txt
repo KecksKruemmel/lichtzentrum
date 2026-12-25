@@ -1,0 +1,296 @@
+Deutsch|English|Français|Español|Polski|Türkçe
+Dunkel|Dark|Sombre|Oscuro|Ciemny|Koyu
+Hell|Light|Clair|Claro|Jasny|Açık
+Keks|Cookie|Cookie|Galleta|Ciastko|Kurabiye
+Minze|Mint|Menthe|Menta|Mięta|Nane
+Himbeere|Raspberry|Framboise|Frambuesa|Malina|Ahududu
+Aussehen|Appearance|Apparence|Apariencia|Wygląd|Görünüm
+Stil|Style|Style|Estilo|Styl|Stil
+Theme|Theme|Thème|Tema|Motyw|Tema
+Sprache|Language|Langue|Idioma|Język|Dil
+Automatisch|Automatic|Automatique|Automático|Automatycznie|Otomatik
+Automatisch nimmt die Sprache von Windows|Automatic uses your Windows language|Automatique suit la langue de Windows|Automático usa el idioma de Windows|Automatycznie używa języka systemu Windows|Otomatik, Windows dilini kullanır
+Einstellungen|Settings|Paramètres|Ajustes|Ustawienia|Ayarlar
+Minimieren|Minimize|Réduire|Minimizar|Minimalizuj|Simge durumuna küçült
+Schließen|Close|Fermer|Cerrar|Zamknij|Kapat
+Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
+An|On|Activé|Sí|Wł.|Açık
+Aus|Off|Désactivé|No|Wył.|Kapalı
+Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
+Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
+Silber|Silver|Argent|Plata|Srebro|Gümüş
+Creme|Cream|Crème|Crema|Kremowy|Krem
+Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
+Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
+Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
+Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
+Zimmer|Room|Pièce|Cuarto|Pokój|Oda
+Start|Home|Accueil|Inicio|Start|Ana sayfa
+Effekte|Effects|Effets|Efectos|Efekty|Efekt
+Kanäle|Channels|Canaux|Canales|Kanały|Kanal
+Tasten|Keys|Touches|Teclas|Klawisze|Tuşlar
+Szenen|Scenes|Scènes|Escenas|Sceny|Sahne
+Apps|Apps|Apps|Apps|Apki|Uygulama
+Farben|Colors|Teintes|Color|Kolory|Renk
+Werte|Stats|Infos|Datos|Dane|Veri
+Spiele|Games|Jeux|Juegos|Gry|Oyun
+Mehr|More|Plus|Más|Więcej|Diğer
+Seite|Page|Page|Página|Strona|Sayfa
+Szene|Scene|Scène|Escena|Scena|Sahne
+Effekt|Effect|Effet|Efecto|Efekt|Efekt
+Kanal|Channel|Canal|Canal|Kanał|Kanal
+Auswahl|Choice|Choix|Selección|Wybór|Seçim
+Spiel|Game|Jeu|Juego|Gra|Oyun
+Regel|Rule|Règle|Regla|Reguła|Kural
+Speicher|Memory|Mémoire|Memoria|Pamięć|Bellek
+Farbe 1|Color 1|Couleur 1|Color 1|Kolor 1|Renk 1
+Farbe 2|Color 2|Couleur 2|Color 2|Kolor 2|Renk 2
+Farbspeicher|Color slot|Couleur mémorisée|Color guardado|Pamięć koloru|Renk belleği
+Tastatur|Keyboard|Clavier|Teclado|Klawiatura|Klavye
+TASTATUR|KEYBOARD|CLAVIER|TECLADO|KLAWIATURA|KLAVYE
+Szenen, Effekte und Geräte auf einen Blick|Scenes, effects and devices at a glance|Scènes, effets et appareils en un coup d'œil|Escenas, efectos y dispositivos de un vistazo|Sceny, efekty i urządzenia w jednym miejscu|Sahneler, efektler ve cihazlar bir bakışta
+Alle Effekte mit lebender Vorschau|All effects with live preview|Tous les effets avec aperçu animé|Todos los efectos con vista previa en vivo|Wszystkie efekty z podglądem na żywo|Canlı önizlemeli tüm efektler
+Jedes Gerät kann seinen eigenen Effekt haben|Each device can have its own effect|Chaque appareil peut avoir son propre effet|Cada dispositivo puede tener su propio efecto|Każde urządzenie może mieć własny efekt|Her cihazın kendi efekti olabilir
+Einzelne Tasten bemalen|Paint individual keys|Peindre les touches une par une|Pintar teclas una a una|Maluj pojedyncze klawisze|Tuşları tek tek boya
+Eigene Szenen speichern und wiederholen|Save your own scenes and reuse them|Enregistrer et rappeler tes scènes|Guardar tus escenas y repetirlas|Zapisuj własne sceny i wracaj do nich|Kendi sahnelerini kaydet ve tekrar kullan
+Ein Programm vorn holt seine Szene|The program in front brings its scene|Le programme au premier plan appelle sa scène|El programa en primer plano trae su escena|Program na wierzchu włącza swoją scenę|Öndeki program kendi sahnesini getirir
+Weiß auf allen Geräten angleichen|Match white across all devices|Accorder le blanc sur tous les appareils|Igualar el blanco en todos los dispositivos|Wyrównaj biel na wszystkich urządzeniach|Beyazı tüm cihazlarda eşitle
+Auslastung und Temperaturen|Load and temperatures|Charge et températures|Carga y temperaturas|Obciążenie i temperatury|Yük ve sıcaklıklar
+Das laufende Spiel steuert das Licht|The running game controls the light|Le jeu en cours pilote la lumière|El juego en marcha controla la luz|Uruchomiona gra steruje światłem|Çalışan oyun ışığı yönetir
+Automatik, Programm und Sicherung|Automation, program and backup|Automatismes, programme et sauvegarde|Automatización, programa y copia de seguridad|Automatyka, program i kopia zapasowa|Otomatik, program ve yedek
+Stil und Theme|Style and theme|Style et thème|Estilo y tema|Styl i motyw|Stil ve tema
+Alltag|Everyday|Quotidien|Diario|Codzienna|Günlük
+Fokus|Focus|Focus|Enfoque|Skupienie|Odak
+Film|Movie|Film|Cine|Film|Film
+Zocken|Gaming|Jeu|Gaming|Granie|Oyun
+Party|Party|Fête|Fiesta|Impreza|Parti
+Nacht|Night|Nuit|Noche|Noc|Gece
+Fest|Solid|Fixe|Fijo|Stały|Sabit
+Verlauf|Gradient|Dégradé|Degradado|Gradient|Geçiş
+Glut|Embers|Braise|Brasas|Żar|Kor
+Atmen|Breathe|Souffle|Respirar|Oddech|Nefes
+Welle|Wave|Vague|Ola|Fala|Dalga
+Komet|Comet|Comète|Cometa|Kometa|Kuyruklu
+Pegel|Level|Niveau|Nivel|Poziom|Seviye
+Cover|Cover|Pochette|Portada|Okładka|Kapak
+Aurora|Aurora|Aurore|Aurora|Zorza|Aurora
+Bunt|Rainbow|Couleurs|Arcoíris|Tęcza|Renkli
+Sterne|Stars|Étoiles|Estrellas|Gwiazdy|Yıldız
+Regen|Rain|Pluie|Lluvia|Deszcz|Yağmur
+Spektrum|Spectrum|Spectre|Espectro|Widmo|Spektrum
+Bild|Screen|Écran|Pantalla|Ekran|Ekran
+Plasma|Plasma|Plasma|Plasma|Plazma|Plazma
+Lava|Lava|Lave|Lava|Lawa|Lav
+Matrix|Matrix|Matrix|Matrix|Matrix|Matrix
+Feuerwerk|Fireworks|Feux|Fuegos|Fajerwerki|Havai fişek
+Herz|Heart|Cœur|Corazón|Serce|Kalp
+Scanner|Scanner|Scanner|Escáner|Skaner|Tarayıcı
+Ozean|Ocean|Océan|Océano|Ocean|Okyanus
+Strudel|Swirl|Tourbillon|Remolino|Wir|Girdap
+Bass|Bass|Basse|Bajo|Bas|Bas
+Temperatur|Temperature|Température|Temperatura|Temperatura|Sıcaklık
+Tippen|Typing|Frappe|Teclear|Pisanie|Yazma
+Spur|Trail|Trace|Rastro|Ślad|İz
+Eigen|Custom|Perso|Propio|Własny|Özel
+Takt|Beat|Rythme|Ritmo|Rytm|Ritim
+Echo|Echo|Écho|Eco|Echo|Yankı
+Tonleiter|Scale|Gamme|Escala|Gama|Gam
+Bassring|Bass ring|Anneau|Anillo|Pierścień|Bas halkası
+Disco|Disco|Disco|Disco|Disco|Disko
+Funken|Sparks|Étincelles|Chispas|Iskry|Kıvılcım
+Doppel|Double|Double|Doble|Podwójny|Çift
+Konzert|Concert|Concert|Concierto|Koncert|Konser
+Schnee|Snow|Neige|Nieve|Śnieg|Kar
+Gewitter|Storm|Orage|Tormenta|Burza|Fırtına
+Kerze|Candle|Bougie|Vela|Świeca|Mum
+Farbrad|Color wheel|Roue|Rueda|Koło barw|Renk çarkı
+Streifen|Stripes|Rayures|Franjas|Paski|Şeritler
+Sonne|Sun|Soleil|Sol|Słońce|Güneş
+Wolken|Clouds|Nuages|Nubes|Chmury|Bulutlar
+Eine ruhige Farbe|One calm color|Une couleur calme|Un color tranquilo|Jeden spokojny kolor|Sakin tek renk
+Farbe 1 geht in Farbe 2 über|Color 1 blends into color 2|La couleur 1 se fond dans la couleur 2|El color 1 pasa al color 2|Kolor 1 przechodzi w kolor 2|Renk 1, renk 2'ye geçer
+Glimmt wie ein Kaminfeuer|Glows like a fireplace|Luit comme un feu de cheminée|Brilla como una chimenea|Żarzy się jak kominek|Şömine gibi közlenir
+Wird langsam heller und dunkler|Slowly gets brighter and darker|S'éclaircit et s'assombrit lentement|Se aclara y se oscurece despacio|Powoli jaśnieje i ciemnieje|Yavaşça parlar ve kararır
+Beide Farben wandern|Both colors travel|Les deux couleurs se déplacent|Los dos colores se desplazan|Oba kolory wędrują|İki renk de gezinir
+Ein heller Kopf mit Schweif zieht durch|A bright head with a tail passes through|Une tête claire avec sa traîne traverse|Pasa una cabeza brillante con cola|Przelatuje jasna głowa z ogonem|Kuyruklu parlak bir baş geçer
+Folgt der Lautstärke|Follows the volume|Suit le volume|Sigue el volumen|Podąża za głośnością|Ses düzeyini izler
+Farben vom Cover auf dem Plattenspieler|Colors from the cover on the turntable|Couleurs de la pochette sur la platine|Colores de la portada en el tocadiscos|Kolory okładki z gramofonu|Pikaptaki albüm kapağının renkleri
+Nordlicht aus beiden Farben|Northern lights in both colors|Aurore boréale avec les deux couleurs|Aurora boreal con los dos colores|Zorza polarna z obu kolorów|İki renkten kuzey ışıkları
+Alle Farben, die Sättigung bestimmt wie kräftig|All colors, saturation sets how strong|Toutes les couleurs, la saturation règle l'intensité|Todos los colores, la saturación marca la fuerza|Wszystkie kolory, nasycenie ustala siłę|Tüm renkler, doygunluk gücünü belirler
+Einzelne Lampen funkeln auf|Single lamps sparkle|Des lampes isolées scintillent|Destellan lámparas sueltas|Pojedyncze lampki migoczą|Tek tek lambalar parıldar
+Tropfen ziehen Ringe|Drops make rings|Les gouttes font des ronds|Las gotas forman anillos|Krople tworzą kręgi|Damlalar halka çizer
+Bass bis Höhen, die Tastatur wird zum Equalizer|Bass to treble, the keyboard becomes an equalizer|Des basses aux aigus, le clavier devient égaliseur|De graves a agudos, el teclado es un ecualizador|Od basów po soprany, klawiatura staje się korektorem|Bastan tize, klavye ekolayzere dönüşür
+Folgt den Farben auf dem Bildschirm|Follows the colors on the screen|Suit les couleurs de l'écran|Sigue los colores de la pantalla|Podąża za kolorami ekranu|Ekrandaki renkleri izler
+Farbfelder fließen ineinander|Fields of color flow together|Des champs de couleur se mêlent|Campos de color que se funden|Pola kolorów przenikają się|Renk alanları iç içe akar
+Zähe Blasen steigen auf|Thick bubbles rise|Des bulles épaisses remontent|Suben burbujas densas|Gęste bąble unoszą się|Ağır kabarcıklar yükselir
+Zeichen fallen herab|Characters fall down|Des caractères tombent|Caen caracteres|Znaki spadają w dół|Karakterler aşağı düşer
+Raketen platzen in allen Farben|Rockets burst in every color|Des fusées éclatent en couleurs|Cohetes que estallan en colores|Rakiety wybuchają kolorami|Fişekler her renkte patlar
+Schlägt wie ein Herz|Beats like a heart|Bat comme un cœur|Late como un corazón|Bije jak serce|Kalp gibi atar
+Ein Lichtpunkt sucht hin und her|A point of light sweeps back and forth|Un point de lumière va et vient|Un punto de luz va y viene|Punkt światła biega tam i z powrotem|Bir ışık noktası gidip gelir
+Wellen mit heller Gischt|Waves with bright foam|Des vagues à l'écume claire|Olas con espuma clara|Fale z jasną pianą|Parlak köpüklü dalgalar
+Dreht sich um die Mitte|Spins around the center|Tourne autour du centre|Gira alrededor del centro|Kręci się wokół środka|Merkezin etrafında döner
+Nur der Bass, kräftig|Only the bass, strong|Seulement les basses, fortes|Solo los graves, con fuerza|Tylko bas, mocno|Yalnızca bas, güçlü
+Grafikkarte kalt ist blau, heiß ist rot|Graphics card: cold is blue, hot is red|Carte graphique : froid en bleu, chaud en rouge|Tarjeta gráfica: frío azul, calor rojo|Karta graficzna: zimna niebieska, gorąca czerwona|Ekran kartı: soğuk mavi, sıcak kırmızı
+Jeder Anschlag schickt einen Ring los|Each keystroke sends out a ring|Chaque frappe lance un anneau|Cada pulsación lanza un anillo|Każde naciśnięcie wysyła krąg|Her tuş vuruşu bir halka yollar
+Getippte Tasten glühen nach|Typed keys keep glowing|Les touches frappées restent lumineuses|Las teclas pulsadas siguen brillando|Wciśnięte klawisze dogasają|Basılan tuşlar bir süre parlar
+Deine eigenen Tastenfarben|Your own key colors|Tes propres couleurs de touches|Tus propios colores de teclas|Twoje własne kolory klawiszy|Kendi tuş renklerin
+Jeder Schlag der Musik bringt eine neue Farbe|Every beat brings a new color|Chaque temps amène une nouvelle couleur|Cada golpe trae un color nuevo|Każde uderzenie daje nowy kolor|Her vuruş yeni bir renk getirir
+Der Bass läuft von der Mitte nach außen|The bass runs from the center outward|Les basses partent du centre vers l'extérieur|Los graves van del centro hacia fuera|Bas biegnie od środka na zewnątrz|Bas ortadan dışa doğru akar
+Jede Tonhöhe hat ihre Farbe|Every pitch has its color|Chaque hauteur a sa couleur|Cada tono tiene su color|Każdy dźwięk ma swój kolor|Her perdenin kendi rengi var
+Der Bass drückt einen Kreis nach außen|The bass pushes a circle outward|Les basses poussent un cercle vers l'extérieur|Los graves empujan un círculo hacia fuera|Bas wypycha okrąg na zewnątrz|Bas bir çemberi dışa iter
+Bunte Felder wechseln im Takt|Colorful tiles change to the beat|Des cases colorées changent en rythme|Casillas de color cambian al ritmo|Kolorowe pola zmieniają się w rytm|Renkli kareler ritimle değişir
+Hohe Töne sprühen Funken|High notes throw sparks|Les aigus font des étincelles|Los agudos sueltan chispas|Wysokie tony sypią iskrami|Tiz sesler kıvılcım saçar
+Equalizer, von der Mitte aus gespiegelt|Equalizer mirrored from the center|Égaliseur en miroir depuis le centre|Ecualizador reflejado desde el centro|Korektor odbity od środka|Ortadan yansıtılmış ekolayzer
+Zwei Scheinwerfer schwenken, Bass und Gesang machen sie hell|Two spotlights sweep, bass and vocals light them up|Deux projecteurs balaient, basses et voix les allument|Dos focos se mueven, graves y voces los encienden|Dwa reflektory się poruszają, bas i wokal je rozjaśniają|İki spot gezinir, bas ve vokal onları parlatır
+Flocken fallen langsam|Flakes fall slowly|Des flocons tombent lentement|Los copos caen despacio|Płatki powoli opadają|Kar taneleri yavaşça düşer
+Dunkle Wolken, ab und zu ein Blitz|Dark clouds, now and then a flash|Nuages sombres, un éclair de temps en temps|Nubes oscuras y algún rayo|Ciemne chmury, czasem błyskawica|Karanlık bulutlar, ara sıra şimşek
+Flackert sanft wie eine Kerze|Flickers gently like a candle|Vacille doucement comme une bougie|Parpadea suave como una vela|Migocze łagodnie jak świeca|Mum gibi hafifçe titrer
+Alles in einer Farbe, die langsam wandert|Everything in one slowly changing color|Une seule couleur qui change lentement|Un solo color que cambia despacio|Wszystko w jednym, powoli zmiennym kolorze|Yavaşça değişen tek renk
+Breite Streifen ziehen durch|Wide stripes pass through|De larges rayures défilent|Pasan franjas anchas|Przesuwają się szerokie pasy|Geniş şeritler geçer
+Sonnenaufgang und Untergang|Sunrise and sunset|Lever et coucher de soleil|Amanecer y atardecer|Wschód i zachód słońca|Gün doğumu ve batımı
+Beide Farben ziehen träge vorbei|Both colors drift by lazily|Les deux couleurs passent lentement|Los dos colores pasan con calma|Oba kolory leniwie przepływają|İki renk ağır ağır süzülür
+Licht|Light|Lumière|Luz|Światło|Işık
+Sperre|Lock|Verrou|Bloqueo|Blokada|Kilit
+Zeitplan|Schedule|Horaire|Horario|Plan|Program
+Dunkel, solange der PC gesperrt ist|Dark while the PC is locked|Éteint tant que le PC est verrouillé|Apagado mientras el PC está bloqueado|Ciemno, gdy komputer jest zablokowany|PC kilitliyken karanlık
+Schaltet zu den Uhrzeiten rechts an und aus|Turns on and off at the times on the right|S'allume et s'éteint aux heures à droite|Se enciende y apaga a las horas de la derecha|Włącza i wyłącza o godzinach po prawej|Sağdaki saatlerde açılır ve kapanır
+Farbton|Hue|Teinte|Tono|Odcień|Ton
+Sättigung|Saturation|Saturation|Saturación|Nasycenie|Doygunluk
+Helligkeit|Brightness|Luminosité|Brillo|Jasność|Parlaklık
+Tempo|Speed|Vitesse|Velocidad|Tempo|Hız
+Schlummer|Sleep timer|Minuterie|Apagado|Drzemka|Uyku
+Schlummer in Minuten|Sleep timer in minutes|Minuterie en minutes|Apagado en minutos|Drzemka w minutach|Dakika olarak uyku
+Stärke|Strength|Intensité|Intensidad|Moc|Güç
+An um|On at|Début|Inicio|Wł. o|Açılış
+Aus um|Off at|Fin|Fin|Wył. o|Kapanış
+Zeitplan an um|Schedule on at|Horaire, début|Horario, inicio|Plan, włącz o|Program açılış
+Zeitplan aus um|Schedule off at|Horaire, fin|Horario, fin|Plan, wyłącz o|Program kapanış
+Wird langsam dunkler und geht dann aus|Slowly dims, then turns off|Baisse lentement puis s'éteint|Baja poco a poco y luego se apaga|Powoli przygasa i się wyłącza|Yavaşça kararır, sonra söner
+Klick: Farbe holen. Lang drücken: Farbe speichern|Click: use color. Hold: save color|Clic : prendre la couleur. Appui long : l'enregistrer|Clic: usar color. Mantener: guardar color|Klik: weź kolor. Przytrzymaj: zapisz kolor|Tıkla: rengi al. Basılı tut: rengi kaydet
+Klick: Szene holen. Lang drücken: jetziges Licht als Szene speichern|Click: use scene. Hold: save current light as scene|Clic : appeler la scène. Appui long : enregistrer la lumière actuelle|Clic: usar escena. Mantener: guardar la luz actual como escena|Klik: włącz scenę. Przytrzymaj: zapisz obecne światło jako scenę|Tıkla: sahneyi al. Basılı tut: şimdiki ışığı sahne olarak kaydet
+Rechtsklick: jetziges Licht als diese Szene speichern|Right-click: save current light as this scene|Clic droit : enregistrer la lumière actuelle ici|Clic derecho: guardar la luz actual en esta escena|Prawy przycisk: zapisz obecne światło jako tę scenę|Sağ tık: şimdiki ışığı bu sahneye kaydet
+Farbe 1 einstellen|Set color 1|Régler la couleur 1|Ajustar color 1|Ustaw kolor 1|Renk 1'i ayarla
+Farbe 2 einstellen|Set color 2|Régler la couleur 2|Ajustar color 2|Ustaw kolor 2|Renk 2'yi ayarla
+Erste Farbe einstellen|Set the first color|Régler la première couleur|Ajustar el primer color|Ustaw pierwszy kolor|İlk rengi ayarla
+Zweite Farbe einstellen. Lang drücken: wieder passend zur ersten|Set the second color. Hold: match the first again|Régler la seconde couleur. Appui long : l'accorder à la première|Ajustar el segundo color. Mantener: volver a combinarlo con el primero|Ustaw drugi kolor. Przytrzymaj: znów dopasuj do pierwszego|İkinci rengi ayarla. Basılı tut: yine ilkine uydur
+Erste Farbe|First color|Première couleur|Primer color|Pierwszy kolor|İlk renk
+Zweite Farbe. Lang drücken: wieder passend zur ersten|Second color. Hold: match the first again|Seconde couleur. Appui long : l'accorder à la première|Segundo color. Mantener: volver a combinarlo con el primero|Drugi kolor. Przytrzymaj: znów dopasuj do pierwszego|İkinci renk. Basılı tut: yine ilkine uydur
+Farbwert|Color value|Code couleur|Valor del color|Kod koloru|Renk kodu
+Schließen, Licht bleibt an|Close, light stays on|Fermer, la lumière reste|Cerrar, la luz sigue encendida|Zamknij, światło zostaje|Kapat, ışık açık kalır
+PC im Zimmer|PC in the room|PC dans la pièce|PC en el cuarto|PC w pokoju|Odadaki PC
+Tastatur im Zimmer|Keyboard in the room|Clavier dans la pièce|Teclado en el cuarto|Klawiatura w pokoju|Odadaki klavye
+Wandlicht im Zimmer|Wall light in the room|Lumière murale dans la pièce|Luz de pared en el cuarto|Światło ścienne w pokoju|Odadaki duvar ışığı
+Regal im Zimmer|Shelf in the room|Étagère dans la pièce|Estante en el cuarto|Półka w pokoju|Odadaki raf
+Geräte|Devices|Appareils|Dispositivos|Urządzenia|Cihazlar
+Tempo und Zeit|Speed and time|Vitesse et heure|Velocidad y hora|Tempo i czas|Hız ve zaman
+{0} Min|{0} min|{0} min|{0} min|{0} min|{0} dk
+{0} Minuten|{0} minutes|{0} minutes|{0} minutos|{0} minut|{0} dakika
+Gemerkt|Saved|Gardées|Guardados|Zapisane|Kayıtlı
+{0} fehlt|{0} missing|{0} absent|Falta {0}|Brak: {0}|{0} yok
+Öffnen|Open|Ouvrir|Abrir|Otwórz|Aç
+Licht an/aus|Light on/off|Lumière on/off|Luz sí/no|Światło wł./wył.|Işık aç/kapat
+Tastatur nicht verbunden|Keyboard not connected|Clavier non connecté|Teclado no conectado|Klawiatura niepodłączona|Klavye bağlı değil
+Jetzt|Now|Maintenant|Ahora|Teraz|Şimdi
+Letzte 24 Stunden|Last 24 hours|Dernières 24 heures|Últimas 24 horas|Ostatnie 24 godziny|Son 24 saat
+Der Verlauf füllt sich, ein Wert je Minute|The history fills up, one value per minute|L'historique se remplit, une valeur par minute|El historial se va llenando, un valor por minuto|Historia się zapełnia, jedna wartość na minutę|Geçmiş doluyor, dakikada bir değer
+Messwerte der letzten 24 Stunden|Readings from the last 24 hours|Mesures des dernières 24 heures|Mediciones de las últimas 24 horas|Pomiary z ostatnich 24 godzin|Son 24 saatin ölçümleri
+Prozessor|Processor|Processeur|Procesador|Procesor|İşlemci
+Grafikkarte|Graphics card|Carte graphique|Gráfica|Karta graficzna|Ekran kartı
+Grafik Grad|GPU temp|Temp. GPU|Temp. GPU|Temp. GPU|GPU ısısı
+Arbeitsspeicher|Memory|Mémoire|Memoria|Pamięć|Bellek
+Eigener Effekt je Kanal|Own effect per channel|Effet propre à chaque canal|Efecto propio por canal|Własny efekt na kanał|Kanal başına ayrı efekt
+Klick: nächster Effekt. Rechtsklick: wieder wie alle|Click: next effect. Right-click: same as all again|Clic : effet suivant. Clic droit : comme les autres|Clic: efecto siguiente. Clic derecho: igual que todos|Klik: następny efekt. Prawy przycisk: znów jak wszystkie|Tıkla: sonraki efekt. Sağ tık: yine hepsiyle aynı
+Wie alle|Same as all|Comme tous|Como todos|Jak wszystkie|Hepsi gibi
+Alle Kanäle gleich|All channels the same|Tous les canaux pareils|Todos los canales iguales|Wszystkie kanały tak samo|Tüm kanallar aynı
+Alle gleich|All the same|Tous pareils|Todos iguales|Wszystkie tak samo|Hepsi aynı
+Beispiel: PC auf Fest, Tastatur auf Tippen.|Example: PC on Solid, keyboard on Typing.|Exemple : PC en Fixe, clavier en Frappe.|Ejemplo: PC en Fijo, teclado en Teclear.|Przykład: PC Stały, klawiatura Pisanie.|Örnek: PC Sabit, klavye Yazma.
+Szenen merken sich das mit.|Scenes remember this too.|Les scènes le retiennent aussi.|Las escenas también lo guardan.|Sceny też to zapamiętują.|Sahneler bunu da hatırlar.
+Feinschliff für {0}|Fine-tuning for {0}|Réglage fin : {0}|Ajuste fino: {0}|Dostrajanie: {0}|İnce ayar: {0}
+Mustergröße|Pattern size|Taille du motif|Tamaño del patrón|Rozmiar wzoru|Desen boyutu
+Mindestlicht|Minimum light|Lumière minimale|Luz mínima|Minimum światła|En az ışık
+Dunkle Stellen werden nie dunkler als das|Dark spots never get darker than this|Les zones sombres ne descendent jamais plus bas|Las zonas oscuras nunca bajan de aquí|Ciemne miejsca nigdy nie będą ciemniejsze|Karanlık yerler bundan daha koyu olmaz
+Richtung umkehren|Reverse direction|Inverser le sens|Invertir dirección|Odwróć kierunek|Yönü ters çevir
+Richtung|Direction|Sens|Dirección|Kierunek|Yön
+Umgekehrt|Reversed|Inversé|Invertida|Odwrócony|Ters
+Normal|Normal|Normal|Normal|Normalny|Normal
+Feinschliff zurücksetzen|Reset fine-tuning|Réinitialiser le réglage fin|Restablecer ajuste fino|Resetuj dostrajanie|İnce ayarı sıfırla
+Zurücksetzen|Reset|Réinitialiser|Restablecer|Resetuj|Sıfırla
+Tastatur bemalen|Paint the keyboard|Peindre le clavier|Pintar el teclado|Maluj klawiaturę|Klavyeyi boya
+Pfeile|Arrows|Flèches|Flechas|Strzałki|Oklar
+F-Tasten|F keys|Touches F|Teclas F|Klawisze F|F tuşları
+Zahlen|Numbers|Chiffres|Números|Cyfry|Sayılar
+Rand|Edge|Bord|Borde|Brzeg|Kenar
+Mit der eingestellten Farbe. Rechtsklick löscht|With the chosen color. Right-click clears|Avec la couleur choisie. Clic droit efface|Con el color elegido. Clic derecho borra|Wybranym kolorem. Prawy przycisk usuwa|Seçili renkle. Sağ tık siler
+Tastenfarben löschen|Clear key colors|Effacer les couleurs des touches|Borrar colores de teclas|Usuń kolory klawiszy|Tuş renklerini sil
+Alles löschen|Clear all|Tout effacer|Borrar todo|Usuń wszystko|Hepsini sil
+Links malen, rechts löschen. Die Farbe kommt vom Farbknopf, der Rest leuchtet in Farbe 1.|Left paints, right clears. The color comes from the color knob, the rest glows in color 1.|Gauche peint, droite efface. La couleur vient du bouton de couleur, le reste est en couleur 1.|Izquierdo pinta, derecho borra. El color sale del mando de color, el resto usa el color 1.|Lewy maluje, prawy usuwa. Kolor pochodzi z pokrętła, reszta świeci kolorem 1.|Sol boyar, sağ siler. Renk, renk düğmesinden gelir, kalanı renk 1 ile yanar.
+Meine Szenen|My scenes|Mes scènes|Mis escenas|Moje sceny|Sahnelerim
+{0}, {1} % hell|{0}, {1} % brightness|{0}, {1} % de luminosité|{0}, {1} % de brillo|{0}, jasność {1} %|{0}, %{1} parlaklık
+Jetziges Licht speichern|Save current light|Enregistrer la lumière actuelle|Guardar la luz actual|Zapisz obecne światło|Şimdiki ışığı kaydet
+Name der Szene|Scene name|Nom de la scène|Nombre de la escena|Nazwa sceny|Sahne adı
+Erst einen Namen eintippen|Type a name first|Tape d'abord un nom|Escribe antes un nombre|Najpierw wpisz nazwę|Önce bir ad yaz
+Alle Plätze belegt|All slots taken|Toutes les places sont prises|No quedan huecos|Wszystkie miejsca zajęte|Tüm yerler dolu
+Name schon vergeben|Name already taken|Nom déjà pris|Ese nombre ya existe|Nazwa już zajęta|Bu ad zaten var
+Szene speichern|Save scene|Enregistrer la scène|Guardar escena|Zapisz scenę|Sahneyi kaydet
+Speichern|Save|Enregistrer|Guardar|Zapisz|Kaydet
+Programm vorn, Szene an|Program in front, scene on|Programme devant, scène active|Programa delante, escena activa|Program na wierzchu, scena włączona|Program önde, sahne açık
+Klick: nächste Szene|Click: next scene|Clic : scène suivante|Clic: escena siguiente|Klik: następna scena|Tıkla: sonraki sahne
+Noch keine Regel. Rechts ein offenes Programm|No rules yet. Click an open program on the|Pas encore de règle. Clique à droite sur un|Aún no hay reglas. Haz clic a la derecha en|Brak reguł. Kliknij otwarty program po|Henüz kural yok. Sağda açık bir programa
+anklicken, dann hier die Szene wählen. Danach|right, then pick the scene here. Afterwards|programme ouvert, puis choisis la scène ici.|un programa abierto y elige aquí la escena.|prawej, potem wybierz tu scenę. Później|tıkla, sonra burada sahneyi seç. Ardından
+kommt dein altes Licht von selbst zurück.|your previous light returns by itself.|Ta lumière d'avant revient ensuite seule.|Después vuelve sola tu luz de antes.|twoje poprzednie światło samo wróci.|önceki ışığın kendiliğinden geri gelir.
+Offene Programme|Open programs|Programmes ouverts|Programas abiertos|Otwarte programy|Açık programlar
+Programme neu suchen|Search for programs again|Rechercher à nouveau les programmes|Buscar programas de nuevo|Szukaj programów ponownie|Programları yeniden ara
+Neu suchen|Search again|Rechercher à nouveau|Buscar de nuevo|Szukaj ponownie|Yeniden ara
+Rot|Red|Rouge|Rojo|Czerwony|Kırmızı
+Grün|Green|Vert|Verde|Zielony|Yeşil
+Blau|Blue|Bleu|Azul|Niebieski|Mavi
+Farbabgleich je Kanal|Color balance per channel|Équilibre des couleurs par canal|Balance de color por canal|Balans kolorów na kanał|Kanal başına renk dengesi
+Weiß zum Abgleichen|White for matching|Blanc de référence|Blanco para igualar|Biel do wyrównania|Eşitleme için beyaz
+Weiß zeigen|Show white|Afficher du blanc|Mostrar blanco|Pokaż biel|Beyazı göster
+Zurück zu meinem Licht|Back to my light|Revenir à ma lumière|Volver a mi luz|Wróć do mojego światła|Işığıma geri dön
+Abgleich zurücksetzen|Reset balance|Réinitialiser l'équilibre|Restablecer balance|Resetuj balans|Dengeyi sıfırla
+Weiß zeigen, dann je Kanal wegnehmen, was zu stark ist, bis alle gleich aussehen.|Show white, then lower what is too strong per channel until all look the same.|Affiche du blanc, puis baisse ce qui est trop fort sur chaque canal jusqu'à ce que tout soit pareil.|Muestra blanco y baja en cada canal lo que sobre hasta que todos se vean igual.|Pokaż biel, potem w każdym kanale zmniejsz to, co za mocne, aż wszystkie będą takie same.|Beyazı göster, sonra her kanalda fazla olanı hepsi aynı görünene kadar azalt.
+Spiele-Licht, Klick schaltet ein Spiel aus|Game light, click turns a game off|Lumière de jeu, un clic désactive un jeu|Luz de juego, un clic desactiva un juego|Światło gier, kliknięcie wyłącza grę|Oyun ışığı, tıklamak oyunu kapatır
+Farben aus dem Bild, Wucht aus dem Ton, roter Rand bei Treffern|Colors from the screen, punch from the sound, red edge on hits|Couleurs de l'écran, force du son, bord rouge quand tu es touché|Colores de la pantalla, fuerza del sonido, borde rojo al recibir daño|Kolory z obrazu, siła z dźwięku, czerwony brzeg przy trafieniach|Renkler ekrandan, güç sesten, isabette kırmızı kenar
+Spielt|Playing|En jeu|Jugando|W grze|Oynanıyor
+Live|Live|Live|En vivo|Na żywo|Canlı
+Vorschau|Preview|Aperçu|Vista previa|Podgląd|Önizleme
+Zeigt zehn Sekunden lang ein Beispiel. Noch ein Klick: nächstes Spiel|Shows an example for ten seconds. Click again: next game|Montre un exemple pendant dix secondes. Autre clic : jeu suivant|Muestra un ejemplo durante diez segundos. Otro clic: juego siguiente|Pokazuje przykład przez dziesięć sekund. Kolejny klik: następna gra|On saniye örnek gösterir. Bir tık daha: sonraki oyun
+Abspielen|Play|Lancer|Reproducir|Odtwórz|Oynat
+Spiele-Licht gesamt|Game light overall|Lumière de jeu, tout|Luz de juego, todo|Światło gier, całość|Oyun ışığı, tümü
+Gesamt|Overall|Tout|Todo|Całość|Tümü
+Leben, Magazin, Nachladen, Rauch, Blendgranate, Feuer, Treffer, Kopfschuss, Bombe, Rundenende|Health, magazine, reload, smoke, flashbang, fire, hits, headshot, bomb, round end|Vie, chargeur, rechargement, fumée, flash, feu, touches, tir à la tête, bombe, fin de manche|Vida, cargador, recarga, humo, cegadora, fuego, impactos, tiro a la cabeza, bomba, fin de ronda|Życie, magazynek, przeładowanie, dym, granat błyskowy, ogień, trafienia, headshot, bomba, koniec rundy|Can, şarjör, doldurma, duman, flaş, ateş, isabet, kafadan vuruş, bomba, tur sonu
+Panzer: Besatzung und Tempo. Flugzeug: Höhe, Schub, Nachbrenner, Sprit, Bodenwarnung. Dazu Sieg und Niederlage|Tank: crew and speed. Plane: altitude, throttle, afterburner, fuel, ground warning. Plus victory and defeat|Char : équipage et vitesse. Avion : altitude, gaz, postcombustion, carburant, alerte sol. Et victoire ou défaite|Tanque: tripulación y velocidad. Avión: altura, empuje, poscombustión, combustible, aviso de suelo. Además victoria y derrota|Czołg: załoga i prędkość. Samolot: wysokość, ciąg, dopalacz, paliwo, ostrzeżenie o ziemi. Do tego zwycięstwo i porażka|Tank: mürettebat ve hız. Uçak: irtifa, itki, art yakıcı, yakıt, yer uyarısı. Ayrıca zafer ve yenilgi
+Drehzahl, Tempo, Blinker, Bremse, Schaltlicht, Hitze, Aufprall|RPM, speed, turn signals, brakes, shift light, heat, impact|Régime, vitesse, clignotants, frein, voyant de passage, chaleur, choc|Revoluciones, velocidad, intermitentes, freno, luz de cambio, calor, choque|Obroty, prędkość, kierunkowskazy, hamulec, lampka zmiany biegu, ciepło, uderzenie|Devir, hız, sinyaller, fren, vites ışığı, ısı, çarpma
+Herzen, Hunger, Luft, Feuer, Wasser, Höhlen, Nether und End, Levelaufstieg. Ohne die Mod: Farben aus dem Bild|Hearts, hunger, air, fire, water, caves, Nether and End, level up. Without the mod: colors from the screen|Cœurs, faim, air, feu, eau, grottes, Nether et End, niveau gagné. Sans le mod : couleurs de l'écran|Corazones, hambre, aire, fuego, agua, cuevas, Nether y End, subida de nivel. Sin el mod: colores de la pantalla|Serca, głód, powietrze, ogień, woda, jaskinie, Nether i End, nowy poziom. Bez moda: kolory z obrazu|Kalpler, açlık, hava, ateş, su, mağaralar, Nether ve End, seviye atlama. Mod olmadan: ekrandaki renkler
+Jede Minute|Every minute|Chaque minute|Cada minuto|Co minutę|Her dakika
+Alle {0} Min|Every {0} min|Toutes les {0} min|Cada {0} min|Co {0} min|{0} dakikada bir
+Nach {0} Min|After {0} min|Après {0} min|Tras {0} min|Po {0} min|{0} dk sonra
+Automatik|Automation|Automatismes|Automático|Automatyka|Otomatik
+Wechsel|Rotation|Rotation|Rotación|Zmiana|Değişim
+Holt der Reihe nach Szenen oder Effekte|Goes through scenes or effects in turn|Enchaîne les scènes ou les effets|Recorre escenas o efectos por turno|Włącza po kolei sceny lub efekty|Sahneleri veya efektleri sırayla getirir
+Wechselt durch|Rotates through|Fait défiler|Va pasando|Zmienia|Sırayla geçer
+Was beim Wechsel an die Reihe kommt|What the rotation goes through|Ce que la rotation enchaîne|Lo que recorre la rotación|Co bierze udział w zmianie|Değişimde sıraya girenler
+Leerlauf dunkel|Dark when idle|Éteint si inactif|Apagar en reposo|Ciemno w bezczynności|Boştayken karanlık
+Ohne Maus und Tastatur wird es dunkel. Videos und Spiele zählen als Benutzung|Goes dark without mouse and keyboard use. Videos and games count as use|S'éteint sans souris ni clavier. Vidéos et jeux comptent comme activité|Se apaga sin ratón ni teclado. Vídeos y juegos cuentan como uso|Gaśnie bez myszy i klawiatury. Filmy i gry liczą się jako użycie|Fare ve klavye olmadan kararır. Video ve oyunlar kullanım sayılır
+Programm|Program|Programme|Programa|Program|Program
+Tastenkürzel|Shortcuts|Raccourcis|Atajos|Skróty|Kısayollar
+Strg+Alt mit L, Bild auf, Bild ab, Pos1|Ctrl+Alt with L, Page Up, Page Down, Home|Ctrl+Alt avec L, Page préc., Page suiv., Début|Ctrl+Alt con L, Re Pág, Av Pág, Inicio|Ctrl+Alt z L, Page Up, Page Down, Home|Ctrl+Alt ile L, Page Up, Page Down, Home
+Mit Windows starten|Start with Windows|Démarrer avec Windows|Iniciar con Windows|Uruchamiaj z Windows|Windows ile başlat
+Spiele-Licht|Game light|Lumière de jeu|Luz de juego|Światło gier|Oyun ışığı
+Das laufende Spiel steuert das Licht. Einzelne Spiele stehen auf der Seite Spiele|The running game controls the light. Single games are on the Games page|Le jeu en cours pilote la lumière. Les jeux sont sur la page Jeux|El juego en marcha controla la luz. Cada juego está en la página Juegos|Uruchomiona gra steruje światłem. Poszczególne gry są na stronie Gry|Çalışan oyun ışığı yönetir. Oyunlar Oyun sayfasında
+Normal: schlichtes Fenster. Retro: das Gerät mit Knöpfen, Hebeln und Zimmer|Normal: plain window. Retro: the device with knobs, levers and room|Normal : fenêtre simple. Rétro : l'appareil avec boutons, leviers et pièce|Normal: ventana sencilla. Retro: el aparato con mandos, palancas y cuarto|Normalny: proste okno. Retro: urządzenie z pokrętłami, dźwigniami i pokojem|Normal: sade pencere. Retro: düğmeli, kollu ve odalı cihaz
+Normal ist dieses Fenster. Retro ist das Gerät mit Knöpfen, Hebeln und Zimmer|Normal is this window. Retro is the device with knobs, levers and room|Normal, c'est cette fenêtre. Rétro, c'est l'appareil avec boutons, leviers et pièce|Normal es esta ventana. Retro es el aparato con mandos, palancas y cuarto|Normalny to to okno. Retro to urządzenie z pokrętłami, dźwigniami i pokojem|Normal bu pencere. Retro, düğmeli, kollu ve odalı cihaz
+Klick nimmt die nächste Sprache|Click for the next language|Clic pour la langue suivante|Clic para el idioma siguiente|Klik wybiera następny język|Tıklamak sonraki dili seçer
+Sicherung|Backup|Sauvegarde|Copia de seguridad|Kopia zapasowa|Yedek
+Einstellungen sichern|Back up settings|Sauvegarder les réglages|Guardar ajustes|Zapisz ustawienia|Ayarları yedekle
+Alles in Datei sichern|Save everything to a file|Tout enregistrer dans un fichier|Guardar todo en un archivo|Zapisz wszystko do pliku|Hepsini dosyaya kaydet
+Einstellungen laden|Load settings|Charger les réglages|Cargar ajustes|Wczytaj ustawienia|Ayarları yükle
+Aus Datei laden|Load from file|Charger depuis un fichier|Cargar desde archivo|Wczytaj z pliku|Dosyadan yükle
+Tastenkürzel: Strg+Alt+L an/aus, Bild auf und ab heller und dunkler, Pos1 nächste Szene.|Shortcuts: Ctrl+Alt+L on/off, Page Up and Down brighter and darker, Home next scene.|Raccourcis : Ctrl+Alt+L on/off, Page préc. et suiv. plus clair ou sombre, Début scène suivante.|Atajos: Ctrl+Alt+L sí/no, Re Pág y Av Pág más o menos brillo, Inicio escena siguiente.|Skróty: Ctrl+Alt+L wł./wył., Page Up i Down jaśniej i ciemniej, Home następna scena.|Kısayollar: Ctrl+Alt+L aç/kapat, Page Up ve Down parlaklık, Home sonraki sahne.
+Strg+Alt+L an und aus, Bild auf und ab heller und dunkler, Pos1 nächste Szene|Ctrl+Alt+L on and off, Page Up and Down brighter and darker, Home next scene|Ctrl+Alt+L on et off, Page préc. et suiv. plus clair ou sombre, Début scène suivante|Ctrl+Alt+L sí y no, Re Pág y Av Pág más o menos brillo, Inicio escena siguiente|Ctrl+Alt+L wł. i wył., Page Up i Down jaśniej i ciemniej, Home następna scena|Ctrl+Alt+L aç ve kapat, Page Up ve Down parlaklık, Home sonraki sahne
+Tipp-Effekte merken sich nur Ort und Zeit eines Anschlags, Ton und Bildschirm bleiben im Arbeitsspeicher.|Typing effects only keep place and time of a keystroke, sound and screen stay in memory.|Les effets de frappe ne gardent que le lieu et l'heure, son et écran restent en mémoire vive.|Los efectos de tecleo solo guardan lugar y hora, el sonido y la pantalla no salen de la memoria.|Efekty pisania pamiętają tylko miejsce i czas, dźwięk i obraz zostają w pamięci RAM.|Yazma efektleri yalnızca yer ve zamanı tutar, ses ve ekran bellekte kalır.
+RAM-Licht geht nur über einen Treiber tief im System. Den hat diese App absichtlich nicht.|RAM lighting needs a driver deep in the system. This app leaves that out on purpose.|L'éclairage de la RAM exige un pilote au cœur du système. Cette app s'en passe exprès.|La luz de la RAM necesita un controlador del sistema. Esta app no lo lleva a propósito.|Światło RAM wymaga sterownika głęboko w systemie. Ta aplikacja celowo go nie ma.|RAM ışığı sistemin derininde bir sürücü ister. Bu uygulamada bilerek yok.
+Läuft still im Hintergrund, bis du das Fenster öffnest|Runs quietly in the background until you open the window|Tourne en arrière-plan jusqu'à ce que tu ouvres la fenêtre|Funciona en segundo plano hasta que abras la ventana|Działa cicho w tle, aż otworzysz okno|Pencereyi açana kadar arka planda sessizce çalışır
+Tippen merkt sich nur Ort und Zeit eines Anschlags. Ton und Bildschirm verlassen den Arbeitsspeicher nie.|Typing only keeps place and time of a keystroke. Sound and screen never leave memory.|La frappe ne garde que le lieu et l'heure. Son et écran ne quittent jamais la mémoire vive.|Teclear solo guarda lugar y hora. El sonido y la pantalla nunca salen de la memoria.|Pisanie pamięta tylko miejsce i czas. Dźwięk i obraz nigdy nie opuszczają pamięci RAM.|Yazma yalnızca yer ve zamanı tutar. Ses ve ekran bellekten hiç çıkmaz.
+RAM-Licht bräuchte einen Treiber tief im System, den hat diese App absichtlich nicht.|RAM lighting would need a driver deep in the system, left out here on purpose.|L'éclairage de la RAM exigerait un pilote système, absent ici exprès.|La luz de la RAM necesitaría un controlador del sistema, aquí no está a propósito.|Światło RAM wymagałoby sterownika w systemie, tu celowo go nie ma.|RAM ışığı için sistem sürücüsü gerekirdi, burada bilerek yok.

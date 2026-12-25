@@ -8,7 +8,7 @@ using System.Threading;
 
 static class Values
 {
-    public static readonly string[] Names = { "PROZESSOR", "GRAFIKKARTE", "GRAFIK GRAD", "ARBEITSSPEICHER" };
+    public static readonly string[] Names = { "Prozessor", "Grafikkarte", "Grafik Grad", "Arbeitsspeicher" };
     public const int Day = 1440, Missing = -1;
     static readonly List<int[]> history = new List<int[]>();
     static readonly Heat card = new Heat();

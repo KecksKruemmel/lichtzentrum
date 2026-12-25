@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -20,16 +20,16 @@ sealed class Panel : Window
     const int Jewels = 14, MainLamp = 18, Lens = 19, Memory = 20, Scene = 26, Auto = 32, Picks = 34, Lamps = 36, LampRow = 1 + Dials;
     public static readonly string[] EffectTips = { "Eine ruhige Farbe", "Farbe 1 geht in Farbe 2 über", "Glimmt wie ein Kaminfeuer", "Wird langsam heller und dunkler", "Beide Farben wandern", "Ein heller Kopf mit Schweif zieht durch", "Folgt der Lautstärke", "Farben vom Cover auf dem Plattenspieler", "Nordlicht aus beiden Farben", "Alle Farben, die Sättigung bestimmt wie kräftig", "Einzelne Lampen funkeln auf", "Tropfen ziehen Ringe", "Bass bis Höhen, die Tastatur wird zum Equalizer", "Folgt den Farben auf dem Bildschirm", "Farbfelder fließen ineinander", "Zähe Blasen steigen auf", "Zeichen fallen herab", "Raketen platzen in allen Farben", "Schlägt wie ein Herz", "Ein Lichtpunkt sucht hin und her", "Wellen mit heller Gischt", "Dreht sich um die Mitte", "Nur der Bass, kräftig", "Grafikkarte kalt ist blau, heiß ist rot", "Jeder Anschlag schickt einen Ring los", "Getippte Tasten glühen nach", "Deine eigenen Tastenfarben",
         "Jeder Schlag der Musik bringt eine neue Farbe", "Der Bass läuft von der Mitte nach außen", "Jede Tonhöhe hat ihre Farbe", "Der Bass drückt einen Kreis nach außen", "Bunte Felder wechseln im Takt", "Hohe Töne sprühen Funken", "Equalizer, von der Mitte aus gespiegelt", "Zwei Scheinwerfer schwenken, Bass und Gesang machen sie hell", "Flocken fallen langsam", "Dunkle Wolken, ab und zu ein Blitz", "Flackert sanft wie eine Kerze", "Alles in einer Farbe, die langsam wandert", "Breite Streifen ziehen durch", "Sonnenaufgang und Untergang", "Beide Farben ziehen träge vorbei" };
-    static readonly string[] effectNames = { "Fest", "Verlauf", "Glut", "Atmen", "Welle", "Komet", "Pegel", "Cover", "Aurora", "Bunt", "Sterne", "Regen", "Spektrum", "Bild" };
+    public static readonly string[] effectNames = { "Fest", "Verlauf", "Glut", "Atmen", "Welle", "Komet", "Pegel", "Cover", "Aurora", "Bunt", "Sterne", "Regen", "Spektrum", "Bild" };
     static readonly string[] foreign = { "takt", "tonleiter", "disco", "farbrad", "sonne" };
-    static readonly string[] sceneNames = { "Alltag", "Fokus", "Film", "Zocken", "Party", "Nacht" };
+    public static readonly string[] sceneNames = { "Alltag", "Fokus", "Film", "Zocken", "Party", "Nacht" };
 
     readonly Engine engine;
     readonly Canvas canvas = new Canvas { Width = W, Height = H };
     readonly WriteableBitmap plate = new WriteableBitmap(Art.Load("platte")), mark = new WriteableBitmap(Art.Load("platte_licht"));
     readonly Sheet knobs = new Sheet("knopf"), dials = new Sheet("regler"), lowDials = new Sheet("regler_unten"), levers = new Sheet("schalter");
-    readonly Table lamps = new Table(256, 16), roomLamps = new Table(64, 32);
-    readonly Glow room;
+    readonly Table lamps = new Table(256, 16);
+    readonly Room room;
     readonly Pages pages;
     readonly Tile[] tabs = new Tile[Pages.Names.Length];
     readonly bool hidden;
@@ -45,10 +45,9 @@ sealed class Panel : Window
     readonly double[] angles = new double[1 + Dials], leverAt = new double[7], flash = new double[Lamps], warm = new double[Lamps];
     readonly int[] knobFrame = Enumerable.Repeat(-1, 1 + Dials).ToArray(), leverFrame = Enumerable.Repeat(-1, 7).ToArray();
     readonly Rgb[] wheel = Enumerable.Range(0, 256).Select(i => State.FromHsv(i / 256.0 * 360, 0.8, 1)).ToArray();
-    int[] nearest;
     readonly Stopwatch clock = new Stopwatch();
     double last, power, sayFor;
-    string say;
+    string say, spoken;
     int seen = -1, calm;
     bool running, syncing, second;
 
@@ -68,8 +67,7 @@ sealed class Panel : Window
         Content = canvas;
 
         Picture(plate, 0, 0, new Glow(mark, lamps, null, new Point4D(2.6 * 1.7, 0, 0, 1)));
-        room = new Glow(Art.Load("zimmer_tasten"), roomLamps, Art.Load("zimmer_licht"), new Point4D(1.5 * 9.8746, 1.5 * 9.2562, 0.8216, 1 / (0.3559 - 0.8216)));
-        Picture(Art.Load("zimmer"), 48, 72, room);
+        canvas.Children.Add(room = new Room(engine));
         canvas.Children.Add(bigPointer.At(KnobX, KnobY));
         for (int i = 0; i < Dials; i++) canvas.Children.Add(pointers[i].At(dialX[i], DialY(i)));
         Canvas.SetLeft(digits, 787);
@@ -141,25 +139,22 @@ sealed class Panel : Window
         });
         Add(new Pad(), "Minimieren", 1184, 20, 24, 24).Click += (s, e) => WindowState = WindowState.Minimized;
         Add(new Pad(), "Schließen, Licht bleibt an", 1212, 20, 24, 24).Click += (s, e) => Hide();
-        Room("PC im Zimmer", 1, 540, 160, 126, 232);
-        Room("Tastatur im Zimmer", 4, 214, 372, 196, 52);
-        Room("Wandlicht im Zimmer", 2, 52, 236, 60, 90);
-        Room("Regal im Zimmer", 3, 52, 76, 180, 56);
+        Corner("PC im Zimmer", 1, 540, 160, 126, 232);
+        Corner("Tastatur im Zimmer", 4, 214, 372, 196, 52);
+        Corner("Wandlicht im Zimmer", 2, 52, 236, 60, 90);
+        Corner("Regal im Zimmer", 3, 52, 76, 180, 56);
 
         pages = new Pages(engine, () => Chosen(engine.State, 1), games);
         Canvas.SetLeft(pages, 48);
         Canvas.SetTop(pages, 72);
         canvas.Children.Add(pages);
-        double left = 228, air = (438 - Pages.Names.Sum(n => Lettering.Wide(n.ToUpper(), 9.5, 0.5))) / tabs.Length;
         for (int i = 0; i < tabs.Length; i++)
         {
             int page = i;
-            string title = Pages.Names[i].ToUpper();
-            double width = air + Lettering.Wide(title, 9.5, 0.5);
-            tabs[i] = Add(new Tile { Tab = true, Text = () => title, Lit = () => pages.Page == page }, "Seite " + Pages.Names[i], left, 24, width, 30);
+            tabs[i] = Add(new Tile { Tab = true, Text = () => Sprache.Upper(Sprache.T(Pages.Names[page])), Lit = () => pages.Page == page }, "Seite " + Pages.Names[i], 228, 24, 40, 30);
             tabs[i].Click += (s, e) => { pages.Go(page, Calm); foreach (var t in tabs) t.Refresh(); Wake(); };
-            left += width;
         }
+        Speak();
 
         engine.Changed += () => Dispatcher.BeginInvoke(new Action(Sync));
         engine.Painted += () => { if (!running) Dispatcher.BeginInvoke(new Action(Wake)); };
@@ -216,16 +211,39 @@ sealed class Panel : Window
     string Chosen(State s) { return second ? s.SecondHex : s.Hex; }
     string Chosen(State s, double value) { return State.ToHex(second ? State.FromHsv(s.SecondHue, s.SecondSaturation, value) : State.FromHsv(s.Hue, s.Saturation, value)); }
 
-    void Choose(State s, string hex)
+    void Choose(State s, string hex) { Choose(s, hex, second); }
+
+    public static void Choose(State s, string hex, bool second)
     {
         if (second) s.PickSecond(hex); else s.Pick(hex);
-        Reveal(s);
+        Reveal(s, second);
     }
 
-    void Reveal(State s)
+    void Reveal(State s) { Reveal(s, second); }
+
+    public static void Reveal(State s, bool second)
     {
         if (s.Effect == "cover" || s.Effect == "bild" || s.Effect == "bunt" || s.Effect == "feuerwerk" || s.Effect == "temperatur" || foreign.Contains(s.Effect)) s.Effect = "fest";
         if (second && s.Effect == "fest") s.Effect = "verlauf";
+    }
+
+    void Speak()
+    {
+        spoken = Sprache.Code;
+        var words = Art.Load("schrift_" + spoken, true);
+        int[] over = new int[W * H], under = new int[W * H];
+        words.CopyPixels(over, W * 4, 0);
+        plate.CopyPixels(under, W * 4, 0);
+        for (int i = 0; i < over.Length; i++) if (over[i] != 0) under[i] = over[i];
+        plate.WritePixels(new Int32Rect(0, 0, W, H), under, W * 4, 0);
+        double left = 228, air = (438 - tabs.Sum(t => Lettering.Wide(t.Text(), 9.5, 0.5))) / tabs.Length;
+        foreach (var t in tabs)
+        {
+            t.Width = air + Lettering.Wide(t.Text(), 9.5, 0.5);
+            Canvas.SetLeft(t, left);
+            left += t.Width;
+            t.Refresh();
+        }
     }
 
     void Turned(int which, double value)
@@ -260,7 +278,7 @@ sealed class Panel : Window
 
     static bool Up(State s, int lever) { return lever == 0 ? s.On : lever == 5 ? s.Lock : lever == 6 ? s.Plan : s.Channels[lever - 1]; }
 
-    void Room(string name, int lever, double x, double y, double width, double height)
+    void Corner(string name, int lever, double x, double y, double width, double height)
     {
         var pad = Add(new Pad { Focusable = false }, name, x, y, width, height);
         pad.Click += (s, e) => Edit(v => v.Channels[lever - 1] = !v.Channels[lever - 1]);
@@ -278,6 +296,7 @@ sealed class Panel : Window
 
     void Sync()
     {
+        if (spoken != Sprache.Code) Speak();
         var s = engine.State;
         syncing = true;
         if (!hue.IsMouseCaptured) hue.Value = second ? s.SecondHue : s.Hue;
@@ -432,17 +451,7 @@ sealed class Panel : Window
         Lamp(Picks + 1, State.FromHsv(s.SecondHue, s.SecondSaturation, 1) * ((second ? 1 : 0.10 + 0.25 * warm[Picks + 1]) * rest));
         lamps.Show();
 
-        Rgb[] pc = engine.Channels[0].Colors, keys = engine.Channels[3].Colors;
-        for (int x = 0; x < 64; x++)
-        {
-            Rgb c = pc[x * (pc.Length / 2 - 1) / 63] * rest;
-            for (int y = 26; y < 32; y++) roomLamps.Set(x, y, c);
-        }
-        if (nearest == null || nearest.Max() >= keys.Length || nearest.Max() == 0 && keys.Length > 1) nearest = Map(engine.Channels[3]);
-        for (int i = 0; i < nearest.Length; i++) roomLamps.Set(i % 64, i / 64, keys[Math.Min(nearest[i], keys.Length - 1)] * rest);
-        roomLamps.Show();
-        room.SetValue(Glow.SecondProperty, Point(engine.Channels[1].Colors[0] * rest, 1.5 * 1.5025));
-        room.SetValue(Glow.ThirdProperty, Point(engine.Channels[2].Colors[0] * rest, 1.5 * 2.3153));
+        room.Paint(rest);
         Brush tint = new SolidColorBrush(Screen(Lift(s.On ? held : idle)));
         bigPointer.Tint(tint);
         Color accent = Screen(Lift(held.Max > 0.02 ? held : pure));
@@ -454,12 +463,11 @@ sealed class Panel : Window
     double Rise(double from, double to) { return Soft((power - from) / (to - from)); }
     static double Soft(double v) { v = Math.Max(0, Math.Min(1, v)); return v * v * (3 - 2 * v); }
     static double Reach(double angle, double at, double arcs) { return Soft(((angle + 135) / 270 * arcs - at) / 0.08 + 0.5) * arcs; }
-    static Point3D Point(Rgb c, double power) { return new Point3D(c.R * power, c.G * power, c.B * power); }
     public static Color Screen(Rgb c) { return Color.FromRgb(Rgb.Byte(Rgb.Screen(c.R)), Rgb.Byte(Rgb.Screen(c.G)), Rgb.Byte(Rgb.Screen(c.B))); }
 
-    static Rgb Lift(Rgb c) { return c.Max > 0 ? c * (Math.Sqrt(c.Max) / c.Max) : c; }
+    public static Rgb Lift(Rgb c) { return c.Max > 0 ? c * (Math.Sqrt(c.Max) / c.Max) : c; }
 
-    static Rgb Mean(Channel channel)
+    public static Rgb Mean(Channel channel)
     {
         var colors = channel.Colors;
         var sum = new Rgb();
@@ -471,24 +479,6 @@ sealed class Panel : Window
     {
         c += new Rgb(1, 1, 1) * flash[index];
         for (int x = 0; x < 14; x++) lamps.Set(index % 18 * 14 + x, LampRow + index / 18, c);
-    }
-
-    static int[] Map(Channel keys)
-    {
-        float[] px = keys.X, py = keys.Y;
-        return Enumerable.Range(0, 64 * 23).Select(i =>
-        {
-            double x = i % 64 / 63.0, y = i / 64 / 22.0, best = double.MaxValue;
-            int found = 0;
-            for (int k = 0; k < Math.Min(px.Length, py.Length); k++)
-            {
-                double d = Math.Pow((px[k] - x) * 2.4, 2) + Math.Pow(py[k] - y, 2);
-                if (d >= best) continue;
-                best = d;
-                found = k;
-            }
-            return found;
-        }).ToArray();
     }
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
@@ -539,5 +529,60 @@ sealed class Pointer : FrameworkElement
             d.DrawRoundedRectangle(slot, null, new Rect(-2, -20, 4, 13), 2, 2);
             d.DrawRoundedRectangle(tint, null, new Rect(-1, -19, 2, 11), 1, 1);
         }
+    }
+}
+
+sealed class Room : Image
+{
+    readonly Engine engine;
+    readonly Table lamps = new Table(64, 32);
+    readonly Glow glow;
+    int[] nearest;
+
+    public Room(Engine engine)
+    {
+        this.engine = engine;
+        Source = Art.Load("zimmer");
+        Width = ((BitmapSource)Source).PixelWidth;
+        Height = ((BitmapSource)Source).PixelHeight;
+        Stretch = Stretch.Fill;
+        Effect = glow = new Glow(Art.Load("zimmer_tasten"), lamps, Art.Load("zimmer_licht"), new Point4D(1.5 * 9.8746, 1.5 * 9.2562, 0.8216, 1 / (0.3559 - 0.8216)));
+        Canvas.SetLeft(this, 48);
+        Canvas.SetTop(this, 72);
+    }
+
+    public void Paint(double rest)
+    {
+        Rgb[] pc = engine.Channels[0].Colors, keys = engine.Channels[3].Colors;
+        for (int x = 0; x < 64; x++)
+        {
+            Rgb c = pc[x * (pc.Length / 2 - 1) / 63] * rest;
+            for (int y = 26; y < 32; y++) lamps.Set(x, y, c);
+        }
+        if (nearest == null || nearest.Max() >= keys.Length || nearest.Max() == 0 && keys.Length > 1) nearest = Map(engine.Channels[3]);
+        for (int i = 0; i < nearest.Length; i++) lamps.Set(i % 64, i / 64, keys[Math.Min(nearest[i], keys.Length - 1)] * rest);
+        lamps.Show();
+        glow.SetValue(Glow.SecondProperty, Point(engine.Channels[1].Colors[0] * rest, 1.5 * 1.5025));
+        glow.SetValue(Glow.ThirdProperty, Point(engine.Channels[2].Colors[0] * rest, 1.5 * 2.3153));
+    }
+
+    static Point3D Point(Rgb c, double power) { return new Point3D(c.R * power, c.G * power, c.B * power); }
+
+    static int[] Map(Channel keys)
+    {
+        float[] px = keys.X, py = keys.Y;
+        return Enumerable.Range(0, 64 * 23).Select(i =>
+        {
+            double x = i % 64 / 63.0, y = i / 64 / 22.0, best = double.MaxValue;
+            int found = 0;
+            for (int k = 0; k < Math.Min(px.Length, py.Length); k++)
+            {
+                double d = Math.Pow((px[k] - x) * 2.4, 2) + Math.Pow(py[k] - y, 2);
+                if (d >= best) continue;
+                best = d;
+                found = k;
+            }
+            return found;
+        }).ToArray();
     }
 }

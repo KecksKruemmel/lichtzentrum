@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -11,10 +11,6 @@ using System.Windows.Threading;
 
 static class Hit
 {
-    static readonly Pen focus = new Pen(new SolidColorBrush(Color.FromArgb(200, 255, 200, 170)), 1.5);
-
-    static readonly Brush tipBack = new SolidColorBrush(Color.FromRgb(24, 24, 28)), tipText = new SolidColorBrush(Color.FromRgb(222, 222, 228)), tipEdge = new SolidColorBrush(Color.FromRgb(66, 66, 74));
-
     public static T Place<T>(T control, string name, double x, double y, double width, double height, string tip = null) where T : Control
     {
         control.Width = width;
@@ -22,22 +18,35 @@ static class Hit
         control.Template = null;
         control.FocusVisualStyle = null;
         control.Cursor = Cursors.Hand;
-        if (tip != null) control.ToolTip = new ToolTip { Content = tip, Background = tipBack, Foreground = tipText, BorderBrush = tipEdge, Padding = new Thickness(9, 5, 9, 6) };
-        AutomationProperties.SetName(control, name);
+        if (tip != null)
+        {
+            var bubble = new ToolTip { Content = Sprache.T(tip), Background = Ton.Karte, Foreground = Ton.Bright, BorderBrush = Ton.Rand, Padding = new Thickness(9, 5, 9, 6) };
+            bubble.Opened += (s, e) => bubble.Content = Sprache.T(tip);
+            control.ToolTip = bubble;
+        }
+        AutomationProperties.SetName(control, Name(name));
         Canvas.SetLeft(control, x);
         Canvas.SetTop(control, y);
         return control;
     }
 
+    static string Name(string name)
+    {
+        string whole = Sprache.T(name);
+        int cut = name.IndexOf(' ');
+        return whole != name || cut < 0 ? whole : Sprache.T(name.Substring(0, cut)) + " " + Sprache.T(name.Substring(cut + 1));
+    }
+
     public static void Draw(DrawingContext d, Control control, double radius)
     {
         bool keys = control.IsKeyboardFocused && InputManager.Current.MostRecentInputDevice is KeyboardDevice;
-        d.DrawRoundedRectangle(Brushes.Transparent, keys ? focus : null, new Rect(0, 0, control.ActualWidth, control.ActualHeight), radius, radius);
+        d.DrawRoundedRectangle(Brushes.Transparent, keys ? Ton.Tastatur : null, new Rect(0, 0, control.ActualWidth, control.ActualHeight), radius, radius);
     }
 }
 
 sealed class Dial : Slider
 {
+    public Action<DrawingContext> Paint;
     readonly bool endless;
     double grab;
 
@@ -88,16 +97,17 @@ sealed class Dial : Slider
     protected override void OnIncreaseLarge() { Turn(LargeChange); }
     protected override void OnDecreaseLarge() { Turn(-LargeChange); }
     protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e) { base.OnIsKeyboardFocusedChanged(e); InvalidateVisual(); }
-    protected override void OnRender(DrawingContext d) { Hit.Draw(d, this, ActualWidth / 2); }
+    protected override void OnRender(DrawingContext d) { Hit.Draw(d, this, ActualWidth / 2); if (Paint != null) Paint(d); }
 }
 
 sealed class Lever : ToggleButton
 {
+    public Action<DrawingContext> Paint;
     public event Action<bool> Switched;
 
     protected override void OnToggle() { base.OnToggle(); if (Switched != null) Switched(IsChecked == true); }
     protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e) { base.OnIsKeyboardFocusedChanged(e); InvalidateVisual(); }
-    protected override void OnRender(DrawingContext d) { Hit.Draw(d, this, 8); }
+    protected override void OnRender(DrawingContext d) { Hit.Draw(d, this, 8); if (Paint != null) Paint(d); }
 }
 
 sealed class Choice : RadioButton
@@ -111,6 +121,7 @@ sealed class Pad : Button
     readonly DispatcherTimer hold = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(550) };
     bool held;
     public double Corner;
+    public Action<DrawingContext> Paint;
     public event Action Long;
 
     public Pad() { hold.Tick += (s, e) => { hold.Stop(); held = true; if (Long != null) Long(); }; }
@@ -126,7 +137,11 @@ sealed class Pad : Button
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e) { if (Long != null) Long(); }
     protected override void OnClick() { if (!held) base.OnClick(); held = false; }
     protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e) { base.OnIsKeyboardFocusedChanged(e); InvalidateVisual(); }
-    protected override void OnRender(DrawingContext d) { Hit.Draw(d, this, Corner > 0 ? Corner : ActualWidth / 2); }
+    protected override void OnRender(DrawingContext d)
+    {
+        if (Paint != null) Paint(d);
+        Hit.Draw(d, this, Corner > 0 ? Corner : ActualWidth / 2);
+    }
 }
 
 sealed class Digits : FrameworkElement

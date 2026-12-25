@@ -34,6 +34,9 @@ sealed class State
     public bool CycleEffects, Hotkeys = true;
     public bool Games = true;
     public string[] Mute = { };
+    public bool Retro;
+    public string Language = "auto";
+    public string Theme = "dunkel";
     public double[] Gains = Enumerable.Repeat(1.0, 12).ToArray();
     public const double LeastGain = 0.4;
     public const int MaxExtra = 12, MaxRules = 8;
@@ -199,7 +202,7 @@ sealed class State
             + "eigene=" + string.Join(",", Own) + "\r\nfeinschliff=" + string.Join(",", Effects.Where(e => !Tuned(e).IsPlain).Select(e => e + ":" + Tuned(e).Save()))
             + "\r\ntasten=" + string.Join(",", Keys.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)) + "\r\nmeine_szenen=" + string.Join("|", Extra) + "\r\nprogramme=" + string.Join("|", Rules)
             + "\r\nwechsel=" + Cycle + "\r\nwechsel_effekte=" + (CycleEffects ? 1 : 0) + "\r\nleerlauf=" + Idle + "\r\ntastenkuerzel=" + (Hotkeys ? 1 : 0)
-            + "\r\nspiele=" + (Games ? 1 : 0) + "\r\nstumm=" + string.Join("|", Mute) + "\r\nabgleich=" + string.Join(",", Gains.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture))) + "\r\n";
+            + "\r\nspiele=" + (Games ? 1 : 0) + "\r\nstumm=" + string.Join("|", Mute) + "\r\nabgleich=" + string.Join(",", Gains.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture))) + "\r\nstil=" + (Retro ? "retro" : "normal") + "\r\nthema=" + Theme + "\r\nsprache=" + Language + "\r\n";
     }
 
     public static State Load(string text)
@@ -220,6 +223,9 @@ sealed class State
                 case "helligkeit": if (ok) s.Brightness = Math.Min(1, number); break;
                 case "tempo": if (ok) s.Speed = Math.Min(1, number); break;
                 case "effekt": if (Effects.Contains(value)) s.Effect = value; break;
+                case "stil": s.Retro = value == "retro"; break;
+                case "thema": if (value.Length > 0 && value.All(char.IsLetter)) s.Theme = value; break;
+                case "sprache": if (value.Length > 1 && value.Length < 5 && value.All(char.IsLetter)) s.Language = value; break;
                 case "an": s.On = value != "0"; break;
                 case "kanaele": if (list.Length == s.Channels.Length) s.Channels = list.Select(c => c != "0").ToArray(); break;
                 case "eigene": if (list.Length == s.Own.Length && list.All(v => v == "" || IsOwn(v))) s.Own = list; break;
@@ -310,7 +316,7 @@ sealed class Engine
     readonly Heat heat = new Heat();
     readonly object plays = new object();
     Game game;
-    double hurtAt = -9, killAt = -9, headAt = -9, levelAt = -9, cueAt = -9, punchAt = -9, plantedAt;
+    double hurtAt = -9, killAt = -9, headAt = -9, levelAt = -9, cueAt = -9, punchAt = -9, diedAt = -9, blow = 1, plantedAt;
     int punches;
     volatile Stroke[] strokes = new Stroke[0];
     readonly object naps = new object();
@@ -372,7 +378,12 @@ sealed class Engine
             double now = clock.Elapsed.TotalSeconds;
             if (next != null && game != null && next.Name == game.Name && next.Kind == game.Kind)
             {
-                if (game.Alive && next.Health < game.Health - 0.001 || next.Hits > game.Hits) hurtAt = now;
+                if (game.Alive && next.Health < game.Health - 0.001 || next.Hits > game.Hits)
+                {
+                    hurtAt = now;
+                    blow = next.Hits > game.Hits ? 1 : Math.Min(1, 0.4 + (game.Health - next.Health) * 1.5);
+                }
+                if (game.Alive && !next.Alive) diedAt = now;
                 if (next.Kills > game.Kills) killAt = now;
                 if (next.Heads > game.Heads) headAt = now;
                 if (next.Level > game.Level) levelAt = now;
@@ -594,8 +605,10 @@ sealed class Engine
             p.Health = busy ? p.Health + (game.Health - p.Health) * pull : game.Health;
             p.Fill = busy ? p.Fill + (game.Fill - p.Fill) * pull : game.Fill;
             p.Flash = Math.Max(game.Flash, p.Flash - step * 2.5);
-            p.Burn = game.Burn;
+            busy |= p.Ease(game, step);
             p.Now = game;
+            p.Blow = blow;
+            p.Fall = Math.Max(0, 1 - (now - diedAt) / 1.3);
             p.Hurt = Math.Max(0, 1 - (now - hurtAt) / 1.0);
             p.Kill = Math.Max(0, 1 - (now - killAt) / 1.4);
             p.Head = Math.Max(0, 1 - (now - headAt) / 1.6);
@@ -603,7 +616,7 @@ sealed class Engine
             p.CueAge = now - cueAt;
             double since = Math.Min(40, now - plantedAt);
             p.Bomb = game.Planted ? 0.5 - 0.5 * Math.Cos(2 * Math.PI * (since + since * since * 0.0175)) : 0;
-            busy |= p.Flash > game.Flash || p.Hurt > 0 || p.Kill > 0 || p.Head > 0 || p.Rise > 0 || p.CueAge < global::Play.CueTime || game.Planted && since < 40 || Fx.Stirs(game);
+            busy |= p.Flash > game.Flash || p.Fall > 0 || p.Hurt > 0 || p.Kill > 0 || p.Head > 0 || p.Rise > 0 || p.CueAge < global::Play.CueTime || game.Planted && since < 40 || Fx.Stirs(game);
             return true;
         }
     }
