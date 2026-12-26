@@ -138,10 +138,12 @@ sealed class State
         On = true;
     }
 
-    public bool Matches(string scene)
+    public bool Matches(string scene) { return Matches(scene, true); }
+
+    public bool Matches(string scene, bool bright)
     {
         string[] a = Capture().Split(' '), b = scene.Split(' ');
-        return string.Join(" ", a.Skip(5)) == string.Join(" ", b.Skip(5)) && a[0] == b[0] && a[2] == b[2] && a[4] == b[4] && (a[2] == "fest" || a[1] == b[1]) && (timeless.Contains(a[2]) || a[3] == b[3]);
+        return string.Join(" ", a.Skip(5)) == string.Join(" ", b.Skip(5)) && a[0] == b[0] && a[2] == b[2] && (!bright || a[4] == b[4]) && (a[2] == "fest" || a[1] == b[1]) && (timeless.Contains(a[2]) || a[3] == b[3]);
     }
 
     public static bool IsOwn(string effect) { return Effects.Contains(effect) && effect != "cover"; }

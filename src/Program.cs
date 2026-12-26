@@ -16,7 +16,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Lichtzentrum")]
 [assembly: AssemblyProduct("Lichtzentrum")]
 [assembly: AssemblyCompany("Kecks")]
-[assembly: AssemblyVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
 
 static class Program
 {
@@ -182,7 +182,7 @@ static class Program
         bool on = wasOn;
         before = null;
         ruled = "";
-        if (scene == null || !engine.State.Matches(scene) || !engine.State.On) return;
+        if (scene == null || !engine.State.Matches(scene, false) || !engine.State.On) return;
         engine.Change(x => { x.Apply(old); x.On = on; });
     }
 
@@ -269,10 +269,15 @@ static class Program
     static void Save()
     {
         saving.Stop();
-        Directory.CreateDirectory(folder);
-        File.WriteAllText(file + ".neu", engine.State.Save());
-        if (File.Exists(file)) File.Replace(file + ".neu", file, null);
-        else File.Move(file + ".neu", file);
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(file + ".neu", engine.State.Save());
+            if (File.Exists(file)) File.Replace(file + ".neu", file, null);
+            else File.Move(file + ".neu", file);
+        }
+        catch (IOException) { saving.Start(); }
+        catch (UnauthorizedAccessException) { saving.Start(); }
     }
 
     static void Execute(string command)

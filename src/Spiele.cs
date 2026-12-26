@@ -276,6 +276,7 @@ sealed class Games
     readonly Dictionary<string, Game> told = new Dictionary<string, Game>();
     readonly Dictionary<string, int> heard = new Dictionary<string, int>();
     HttpListener listener;
+    volatile bool listens;
     UdpClient radio;
     volatile int round;
     volatile string[] muted = new string[0];
@@ -293,15 +294,15 @@ sealed class Games
 
     public void Listen(bool on, bool files)
     {
-        if (on == (listener != null)) return;
+        if (listener == null) Serve();
+        if (on == listens) return;
+        listens = on;
         round++;
         bell.Set();
         if (files) Setup(on);
         if (!on)
         {
             if (files) BeamFile(false);
-            listener.Close();
-            listener = null;
             if (radio != null) radio.Close();
             radio = null;
             lock (desk)
@@ -313,11 +314,6 @@ sealed class Games
             return;
         }
         int mine = round;
-        listener = new HttpListener();
-        listener.Prefixes.Add(address);
-        var open = listener;
-        try { listener.Start(); new Thread(() => Hear(open)) { IsBackground = true, Name = "CS2" }.Start(); }
-        catch (HttpListenerException) { }
         try
         {
             var ears = radio = new UdpClient(new IPEndPoint(IPAddress.Loopback, port));
@@ -327,9 +323,19 @@ sealed class Games
         new Thread(() => Ask(mine, files)) { IsBackground = true, Name = "Spiele" }.Start();
     }
 
+    void Serve()
+    {
+        var open = new HttpListener();
+        open.Prefixes.Add(address);
+        try { open.Start(); }
+        catch (HttpListenerException) { return; }
+        listener = open;
+        new Thread(() => Hear(open)) { IsBackground = true, Name = "CS2" }.Start();
+    }
+
     public void Preview()
     {
-        if (listener == null) return;
+        if (!listens) return;
         int next, mine = round;
         lock (desk) next = sample = sampled = sampled % Game.Samples.Length + 1;
         new Thread(() =>
@@ -395,7 +401,7 @@ sealed class Games
                     continue;
                 }
                 call.Response.Close();
-                if (text != "") Tell("CS2", Game.Cs2(text));
+                if (text != "" && listens) Tell("CS2", Game.Cs2(text));
             }
             catch (HttpListenerException) { }
             catch (IOException) { }

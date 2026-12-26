@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -61,6 +61,8 @@ sealed class Tile : Button
     public bool Tab;
     public event Action Other;
     string shown = "";
+    readonly Feder place = new Feder(0.34, 0.82, 0.004);
+    bool placed;
 
     static Brush Fill(byte a, byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromArgb(a, r, g, b)); x.Freeze(); return x; }
 
@@ -70,6 +72,17 @@ sealed class Tile : Button
         if (now == shown) return;
         shown = now;
         InvalidateVisual();
+    }
+
+    double Goal { get { return On != null ? (On() ? 1 : 0) : Array.IndexOf(Choices, Value()); } }
+
+    public bool Advance(double step, bool calm)
+    {
+        if (On == null && Choices == null) return false;
+        place.To = Goal;
+        if (!place.Step(step, calm)) return false;
+        InvalidateVisual();
+        return true;
     }
 
     protected override void OnMouseEnter(MouseEventArgs e) { base.OnMouseEnter(e); InvalidateVisual(); }
@@ -125,6 +138,7 @@ sealed class Tile : Button
     {
         Rect all = new Rect(0.5, 0.5, w - 1, h - 1);
         double round = Math.Min(7, h / 4);
+        if (!placed && (On != null || Choices != null)) { place.Jump(Goal); placed = true; }
         if (Theme != null) { Sample(d, w, h, lit); }
         else if (Sign != null || Bare)
         {
@@ -142,17 +156,17 @@ sealed class Tile : Button
             d.DrawRoundedRectangle(IsMouseOver ? Ton.Hauch : Brushes.Transparent, null, new Rect(1, 1, w - 2, h - 2), 7, 7);
             Lettering.Draw(d, Text(), 12, Detail == null ? h / 2 : h / 2 - 7, 9.6, Ton.Bright, 0, 0, w - 130);
             if (Detail != null) Lettering.Draw(d, Detail, 12, h / 2 + 7, 8.4, Ton.Dim, 0, 0, w - 130);
-            if (On != null) Ton.Switch(d, w - 41, h / 2, On(), 0.81);
+            if (On != null) Ton.Switch(d, w - 41, h / 2, place.At, 0.81);
             else if (Choices != null)
             {
                 double each = 58, from = w - 14 - each * Choices.Length;
                 d.DrawRoundedRectangle(Ton.Leiste, Ton.Linie, new Rect(from - 2, h / 2 - 13, each * Choices.Length + 4, 26), 6, 6);
+                var here = new Rect(from + place.At * each, h / 2 - 11, each, 22);
+                d.DrawRoundedRectangle(Ton.Karte, Ton.Linie, here, 5, 5);
+                d.DrawRoundedRectangle(Ton.Wahl, null, here, 5, 5);
                 for (int i = 0; i < Choices.Length; i++)
                 {
-                    bool here = Choices[i] == Value();
-                    if (here) d.DrawRoundedRectangle(Ton.Karte, Ton.Linie, new Rect(from + i * each, h / 2 - 11, each, 22), 5, 5);
-                    if (here) d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(from + i * each, h / 2 - 11, each, 22), 5, 5);
-                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, here ? Ton.Bright : Ton.Dim, 0, 0.5, each);
+                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, Choices[i] == Value() ? Ton.Bright : Ton.Dim, 0, 0.5, each);
                 }
             }
             else if (Value != null) Pill(d, Value(), w - 12, h / 2);
@@ -180,7 +194,7 @@ sealed class Tile : Button
             else if (Value != null)
             {
                 Lettering.Draw(d, Text(), 12, h / 2, 9.6, Ton.Bright, 0, 0, w - 90);
-                if (On != null) Ton.Switch(d, w - 39, h / 2, On(), 0.81);
+                if (On != null) Ton.Switch(d, w - 39, h / 2, place.At, 0.81);
                 else Lettering.Draw(d, Value(), w - 12, h / 2, 9.4, lit ? Ton.Akzent : Ton.Dim, 0, 1);
             }
             else Lettering.Draw(d, Text(), w / 2, h / 2, h > 29 && Parent is Canvas && ((Canvas)Parent).Width > 800 ? 12.5 : 9.6, Main ? (Brush)Ink : text, 0, 0.5, w - 10);
@@ -377,7 +391,12 @@ sealed class Pages : Canvas
     const int PreviewW = 16, PreviewH = 4;
     readonly Engine engine;
     readonly Canvas body = new Canvas { Width = W, Height = H };
-    readonly TranslateTransform slide = new TranslateTransform();
+    readonly Canvas sheet = new Canvas { Width = W, Height = H }, carrier = new Canvas { Width = W, Height = H };
+    readonly Image leaving = new Image { Width = W, Height = H, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    readonly TranslateTransform slide = new TranslateTransform(), away = new TranslateTransform();
+    readonly Feder travel = new Feder(0.46, 1, 0.0006);
+    int side = 1;
+    bool fromRoom;
     readonly List<Tile> tiles = new List<Tile>();
     readonly List<KeyValuePair<string, WriteableBitmap>> previews = new List<KeyValuePair<string, WriteableBitmap>>();
     readonly Func<string> brush;
@@ -389,7 +408,7 @@ sealed class Pages : Canvas
     string kept;
     Bar size, floor;
     string built = "", naming = "", note = "";
-    double time, since, enter = 1;
+    double time, since;
     bool syncing;
     string[] open = { };
 
@@ -406,23 +425,66 @@ sealed class Pages : Canvas
         Visibility = Visibility.Collapsed;
         Clip = new RectangleGeometry(new Rect(0, 0, W, H), 7, 7);
         var back = new LinearGradientBrush(Color.FromArgb(244, 13, 13, 16), Color.FromArgb(236, 20, 20, 25), 65);
-        Background = back;
-        body.RenderTransform = slide;
-        Children.Add(body);
+        sheet.Background = back;
+        carrier.RenderTransform = slide;
+        leaving.RenderTransform = away;
+        sheet.Children.Add(body);
+        Children.Add(leaving);
+        carrier.Children.Add(sheet);
+        Children.Add(carrier);
+        travel.Jump(1);
         reading.Tick += (s, e) => { if (!IsVisible) return; if (curves != null) curves.Read(); if (Page == GamesAt) Sync(); };
+    }
+
+    public Brush Back { set { sheet.Background = value; } }
+    public double Cover { get { return Page == 0 ? 1 - travel.At : fromRoom ? travel.At : 1; } }
+
+    ImageSource Photo()
+    {
+        var source = PresentationSource.FromVisual(this);
+        double scale = source == null ? 1 : source.CompositionTarget.TransformToDevice.M11;
+        var view = new DrawingVisual();
+        using (var d = view.RenderOpen())
+        {
+            if (leaving.Visibility == Visibility.Visible) d.DrawImage(leaving.Source, new Rect(away.X, 0, W, H));
+            if (sheet.Visibility == Visibility.Visible) d.DrawRectangle(new VisualBrush(sheet) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, W, H), Stretch = System.Windows.Media.Stretch.Fill }, null, new Rect(slide.X, 0, W, H));
+        }
+        var photo = new RenderTargetBitmap((int)Math.Ceiling(W * scale), (int)Math.Ceiling(H * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        photo.Render(view);
+        photo.Freeze();
+        return photo;
     }
 
     public void Go(int page, bool calm)
     {
         if (page == Page) return;
         reading.Stop();
+        fromRoom = Page == 0;
+        side = page > Page ? 1 : -1;
+        calm |= !IsVisible && !fromRoom;
+        leaving.Source = calm || Visibility != Visibility.Visible ? null : Photo();
+        leaving.Visibility = leaving.Source == null ? Visibility.Collapsed : Visibility.Visible;
         Page = page;
         built = "";
         note = "";
         if (page == 5) open = Desk.Open();
-        Visibility = page == 0 ? Visibility.Collapsed : Visibility.Visible;
-        enter = calm ? 1 : 0;
+        sheet.Visibility = page == 0 ? Visibility.Collapsed : Visibility.Visible;
+        Visibility = page == 0 && calm ? Visibility.Collapsed : Visibility.Visible;
+        travel.Jump(0);
+        travel.To = 1;
+        if (calm) travel.Jump(1);
+        Move();
         Sync();
+    }
+
+    void Move()
+    {
+        slide.X = side * W * (1 - travel.At);
+        away.X = -side * W * travel.At;
+        if (travel.At != 1) return;
+        leaving.Visibility = Visibility.Collapsed;
+        leaving.Source = null;
+        if (Page == 0) Visibility = Visibility.Collapsed;
     }
 
     public void Sync()
@@ -462,12 +524,10 @@ sealed class Pages : Canvas
 
     public bool Advance(double step, bool calm)
     {
-        if (Page == 0) return false;
-        bool moving = enter < 1;
-        enter = Math.Min(1, enter + step / 0.22);
-        double left = Math.Pow(1 - enter, 3);
-        body.Opacity = 1 - left;
-        slide.X = 26 * left;
+        bool moving = travel.Step(step, calm);
+        if (moving) Move();
+        if (Page == 0) return moving;
+        foreach (var t in tiles) moving |= t.Advance(step, calm);
         since += step;
         if (Page == 1 && since > 0.066)
         {

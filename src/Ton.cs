@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -63,10 +63,14 @@ static class Ton
         d.DrawText(t, new Point(x - t.Width / 2, y - t.Height / 2));
     }
 
-    public static void Switch(DrawingContext d, double x, double y, bool on, double zoom = 1)
+    public static void Switch(DrawingContext d, double x, double y, double on, double zoom = 1)
     {
-        d.DrawRoundedRectangle(on ? Akzent : Bahn, null, new Rect(x, y - 10 * zoom, 36 * zoom, 20 * zoom), 10 * zoom, 10 * zoom);
-        d.DrawEllipse(Knauf, null, new Point(x + (on ? 26 : 10) * zoom, y), 7 * zoom, 7 * zoom);
+        var at = new Rect(x, y - 10 * zoom, 36 * zoom, 20 * zoom);
+        d.DrawRoundedRectangle(Bahn, null, at, 10 * zoom, 10 * zoom);
+        d.PushOpacity(Math.Max(0, Math.Min(1, on)));
+        d.DrawRoundedRectangle(Akzent, null, at, 10 * zoom, 10 * zoom);
+        d.Pop();
+        d.DrawEllipse(Knauf, null, new Point(x + (10 + 16 * on) * zoom, y), 7 * zoom, 7 * zoom);
     }
 
     static ControlTemplate box;

@@ -15,6 +15,7 @@ static class Pruefung
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Cold();
+        Springs();
         Warm();
         Colors();
         Keys();
@@ -35,6 +36,26 @@ static class Pruefung
         System.Threading.Tasks.Parallel.Invoke(Effects, Extras, Playing, Server, Radio, () => Ranges(0), () => Ranges(1), () => Ranges(2));
         Console.WriteLine(failed == 0 ? "alles ok" : failed + " Fehler");
         return failed;
+    }
+
+    static void Springs()
+    {
+        var f = new Feder(0.46, 1, 0.0006);
+        f.To = 1;
+        int steps = 0;
+        double top = 0;
+        while (f.Step(0.05, false) && steps < 100) { steps++; top = Math.Max(top, f.At); }
+        bool there = f.At == 1 && steps < 25 && top <= 1.0001;
+        f.To = 0;
+        f.Step(0.05, false);
+        f.To = 1;
+        double before = f.At;
+        f.Step(0.001, false);
+        bool smooth = Math.Abs(f.At - before) < 0.02;
+        f.To = 3;
+        f.Step(0, true);
+        Console.WriteLine((there && smooth && f.At == 3 ? "ok     " : "FEHLER ") + "Feder kommt an, kehrt weich um und springt ohne Animationen");
+        if (!(there && smooth && f.At == 3)) failed++;
     }
 
     static void Cold()
@@ -169,6 +190,9 @@ static class Pruefung
         var s = new State();
         Check("alle Szenen lesbar", s.Scenes.All(State.IsScene) && s.Scenes.Length == State.SceneNames.Length);
         Check("Alltag ist die gewohnte Farbe", s.Matches(s.Scenes[0]));
+        double full = s.Brightness; s.Brightness = 0.4;
+        Check("nur dunkler ist noch dieselbe Szene", !s.Matches(s.Scenes[0]) && s.Matches(s.Scenes[0], false));
+        s.Brightness = full;
         bool same = true;
         foreach (string scene in s.Scenes)
         {
@@ -504,7 +528,12 @@ static class Pruefung
             Check("Stand für das Stream Deck", web.DownloadString(address + "stand") == "{\"an\":true}" && web.DownloadString(address) == "");
         }
         games.Listen(false, false);
-        Check("danach ist der Anschluss zu", got == null && Throws<System.Net.WebException>(() => { using (var web = new System.Net.WebClient { Proxy = null }) web.UploadString(address, "{}"); }));
+        using (var web = new System.Net.WebClient { Proxy = null })
+        {
+            web.UploadString(address, Shot(20));
+            System.Threading.Thread.Sleep(200);
+            Check("aus bekommt kein Spiel das Licht, der Stand bleibt lesbar", got == null && web.DownloadString(address + "stand") == "{\"an\":true}");
+        }
         games.Listen(true, false);
         using (var web = new System.Net.WebClient { Proxy = null }) web.UploadString(address, Shot(20));
         System.Threading.Thread.Sleep(200);

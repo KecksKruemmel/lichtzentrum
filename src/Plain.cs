@@ -26,7 +26,12 @@ sealed class Plain : Window
     readonly List<Action> syncs = new List<Action>();
     readonly List<Control> alive = new List<Control>();
     readonly Pad[] tabs = new Pad[titles.Length];
-    readonly Sketch still, live, core;
+    readonly Sketch still, live, core, pill;
+    readonly List<Func<double, bool, bool>> gliders = new List<Func<double, bool, bool>>();
+    readonly Feder[] levers = Enumerable.Range(0, leverX.Length).Select(i => new Feder(0.36, 0.78, 0.004)).ToArray();
+    readonly Feder pillX = new Feder(0.4, 0.86, 0.05), pillW = new Feder(0.4, 1, 0.05);
+    readonly Dictionary<Dial, Feder> shows = new Dictionary<Dial, Feder>();
+    readonly TranslateTransform push = new TranslateTransform();
     readonly TextBox hex;
     string spoken;
     int seen = -1, calm;
@@ -51,8 +56,9 @@ sealed class Plain : Window
 
         canvas.Children.Add(still = new Sketch { Paint = Still });
         canvas.Children.Add(live = new Sketch { Paint = Tracks });
-        canvas.Children.Add(room = new Room(engine));
-        room.Clip = new RectangleGeometry(new Rect(0.5, 0.5, 671, 359), 8, 8);
+        var glass = new Canvas { Width = W, Height = H, Clip = new RectangleGeometry(new Rect(48.5, 72.5, 671, 359), 8, 8) };
+        glass.Children.Add(room = new Room(engine) { RenderTransform = push });
+        canvas.Children.Add(glass);
 
         for (int i = 0; i < 14; i++)
         {
@@ -102,10 +108,19 @@ sealed class Plain : Window
         Corner("Wandlicht im Zimmer", 1, 52, 236, 60, 90);
         Corner("Regal im Zimmer", 2, 52, 76, 180, 56);
 
-        pages = new Pages(engine, () => Chosen(engine.State, 1), games) { Background = Ton.Leiste };
+        pages = new Pages(engine, () => Chosen(engine.State, 1), games) { Back = Ton.Leiste };
         Canvas.SetLeft(pages, 48);
         Canvas.SetTop(pages, 72);
         canvas.Children.Add(pages);
+        canvas.Children.Add(pill = new Sketch { Paint = d => d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(pillX.At, 23, Math.Max(0, pillW.At), 31), 7, 7) });
+        gliders.Add((step, snap) =>
+        {
+            pillX.To = Canvas.GetLeft(tabs[pages.Page]);
+            pillW.To = tabs[pages.Page].Width;
+            if (!(pillX.Step(step, snap) | pillW.Step(step, snap))) return false;
+            pill.InvalidateVisual();
+            return true;
+        });
         for (int i = 0; i < tabs.Length; i++)
         {
             int page = i;
@@ -113,7 +128,6 @@ sealed class Plain : Window
             tab.Paint = d =>
             {
                 bool here = pages.Page == page;
-                if (here) d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(0, 0, tab.ActualWidth, tab.ActualHeight), 7, 7);
                 Write(d, Sprache.T(titles[page]), tab.ActualWidth / 2, 15.5, 12, here ? Ton.Bright : tab.IsMouseOver ? Ton.Soft : Ton.Dim, 0.5, here);
             };
             tab.Click += (s, e) => { pages.Go(page, Calm); Look(); };
@@ -125,7 +139,7 @@ sealed class Plain : Window
         MouseLeftButtonDown += (s, e) => { System.Windows.Input.Keyboard.ClearFocus(); DragMove(); };
         KeyDown += (s, e) => { if (e.Key == System.Windows.Input.Key.Escape && !(e.OriginalSource is TextBox)) Hide(); };
         Closing += (s, e) => { e.Cancel = true; Hide(); };
-        IsVisibleChanged += (s, e) => Wake();
+        IsVisibleChanged += (s, e) => { Glide(0, true); Wake(); };
         StateChanged += (s, e) => Wake();
         var tick = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         tick.Tick += (s, e) => { if (IsVisible && engine.Napping > 0) Sync(); };
@@ -179,6 +193,7 @@ sealed class Plain : Window
     void Look()
     {
         still.InvalidateVisual();
+        pill.InvalidateVisual();
         foreach (var c in alive) c.InvalidateVisual();
         seen = -1;
         Wake();
@@ -220,9 +235,18 @@ sealed class Plain : Window
         CompositionTarget.Rendering -= Tick;
     }
 
+    bool Glide(double step, bool snap)
+    {
+        bool moving = false;
+        foreach (var g in gliders) moving |= g(step, snap);
+        return moving;
+    }
+
     public bool Advance(double step)
     {
-        bool moving = pages.Advance(step, Calm);
+        bool moving = pages.Advance(step, Calm) | Glide(step, Calm);
+        push.X = -0.28 * Pages.W * pages.Cover;
+        room.Opacity = 1 - 0.45 * pages.Cover;
         if (seen == engine.Frame) return moving;
         seen = engine.Frame;
         if (pages.Page == 0) room.Paint(1);
@@ -279,7 +303,9 @@ sealed class Plain : Window
         {
             Rect at = Track(i);
             Stoff.Mulde(d, at, at.Width / 2);
-            if (!Up(engine.State, i)) continue;
+            double up = Math.Max(0, Math.Min(1, levers[i].At));
+            if (up == 0) continue;
+            d.PushOpacity(up);
             Color c = i > 4 ? Ton.Akzent.Color : Panel.Screen(Panel.Lift(i == 0 ? engine.Main : Panel.Mean(engine.Channels[i - 1])));
             for (int k = 0; k < 3; k++)
             {
@@ -290,6 +316,7 @@ sealed class Plain : Window
             var fill = at;
             fill.Inflate(-2.5, -2.5);
             d.DrawRoundedRectangle(new SolidColorBrush(c), Stoff.Hell ? Ton.Linie : null, fill, fill.Width / 2, fill.Width / 2);
+            d.Pop();
         }
     }
 
@@ -323,13 +350,13 @@ sealed class Plain : Window
 
     void Wheel(DrawingContext d, Dial dial)
     {
-        double m = dial.ActualWidth / 2;
+        double m = dial.ActualWidth / 2, turn = shows[dial].At;
         d.DrawEllipse(Stoff.Tief, new Pen(Stoff.Kante, 1.5), new Point(m, m), 123, 123);
         for (int i = 0; i < 72; i++) Arc(d, rainbow[i], m, m, 109, i * 5 - 2, i * 5 + 2);
         Stoff.Knopf(d, new Point(m, m), 88);
-        Line(d, Ton.Bright, 4, m, m, 64, 78, dial.Value);
-        Point at = Around(m, m, 109, dial.Value);
-        d.DrawEllipse(new SolidColorBrush(Panel.Screen(State.FromHsv(dial.Value, 0.8, 1))), new Pen(Brushes.White, 3.5), at, 11, 11);
+        Line(d, Ton.Bright, 4, m, m, 64, 78, turn);
+        Point at = Around(m, m, 109, turn);
+        d.DrawEllipse(new SolidColorBrush(Panel.Screen(State.FromHsv((turn % 360 + 360) % 360, 0.8, 1))), new Pen(Brushes.White, 3.5), at, 11, 11);
         d.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(90, 0, 0, 0)), 1), at, 13.2, 13.2);
     }
 
@@ -397,7 +424,7 @@ sealed class Plain : Window
         {
             Rect at = Track(i);
             double r = wide / 2;
-            var thumb = new Point(w / 2, lever.IsChecked == true ? (h - at.Height) / 2 + r : (h + at.Height) / 2 - r);
+            var thumb = new Point(w / 2, (h + at.Height) / 2 - r - (at.Height - 2 * r) * levers[i].At);
             Stoff.Knopf(d, thumb, r - 3.5);
             if (!Stoff.Hell) d.DrawEllipse(new SolidColorBrush(Color.FromArgb(105, 255, 255, 255)), null, thumb, r - 4.5, r - 4.5);
         };
@@ -409,6 +436,14 @@ sealed class Plain : Window
             else x.Channels[i - 1] = on;
         });
         syncs.Add(() => lever.IsChecked = Up(engine.State, i));
+        gliders.Add((step, snap) =>
+        {
+            levers[i].To = Up(engine.State, i) ? 1 : 0;
+            if (!levers[i].Step(step, snap)) return false;
+            lever.InvalidateVisual();
+            live.InvalidateVisual();
+            return true;
+        });
     }
 
     Dial Turner(string name, Dial dial, double x, double y, double r, string tip, Func<State, double> read, Action<State, double> write)
@@ -416,6 +451,17 @@ sealed class Plain : Window
         Keep(dial, name, x - r, y - r, 2 * r, 2 * r, tip);
         dial.ValueChanged += (s, e) => { if (!syncing) Edit(v => write(v, dial.Value)); };
         syncs.Add(() => { if (!dial.IsMouseCaptured) dial.Value = read(engine.State); });
+        double all = dial.Maximum - dial.Minimum;
+        var shown = shows[dial] = new Feder(0.5, 0.9, all / 2000);
+        shown.Jump(dial.Value);
+        gliders.Add((step, snap) =>
+        {
+            shown.To = dial.Value;
+            if (all == 360) shown.At += 360 * Math.Round((shown.To - shown.At) / 360);
+            if (!shown.Step(step, snap || dial.IsMouseCaptured)) return false;
+            dial.InvalidateVisual();
+            return true;
+        });
         return dial;
     }
 
@@ -436,7 +482,7 @@ sealed class Plain : Window
         if (i == Nap) dial.ValueChanged += (s, e) => { if (!syncing) engine.Nap((int)Math.Round(dial.Value)); };
         dial.Paint = d =>
         {
-            double v = dial.Value, at = v / dial.Maximum * 270 - 135;
+            double v = Math.Max(dial.Minimum, Math.Min(dial.Maximum, shows[dial].At)), at = v / dial.Maximum * 270 - 135;
             int m = (int)Math.Round(v / 5) * 5;
             bool on = i >= Clock ? engine.State.Plan : i < Level || engine.State.Channels[i - Level];
             for (int k = 0; k < 28; k++)
