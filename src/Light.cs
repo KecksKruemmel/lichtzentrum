@@ -34,7 +34,6 @@ sealed class State
     public bool CycleEffects, Hotkeys = true;
     public bool Games = true;
     public string[] Mute = { };
-    public bool Retro;
     public string Language = "auto";
     public string Theme = "dunkel";
     public double[] Gains = Enumerable.Repeat(1.0, 12).ToArray();
@@ -204,7 +203,7 @@ sealed class State
             + "eigene=" + string.Join(",", Own) + "\r\nfeinschliff=" + string.Join(",", Effects.Where(e => !Tuned(e).IsPlain).Select(e => e + ":" + Tuned(e).Save()))
             + "\r\ntasten=" + string.Join(",", Keys.OrderBy(k => k.Key).Select(k => k.Key + ":" + k.Value)) + "\r\nmeine_szenen=" + string.Join("|", Extra) + "\r\nprogramme=" + string.Join("|", Rules)
             + "\r\nwechsel=" + Cycle + "\r\nwechsel_effekte=" + (CycleEffects ? 1 : 0) + "\r\nleerlauf=" + Idle + "\r\ntastenkuerzel=" + (Hotkeys ? 1 : 0)
-            + "\r\nspiele=" + (Games ? 1 : 0) + "\r\nstumm=" + string.Join("|", Mute) + "\r\nabgleich=" + string.Join(",", Gains.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture))) + "\r\nstil=" + (Retro ? "retro" : "normal") + "\r\nthema=" + Theme + "\r\nsprache=" + Language + "\r\n";
+            + "\r\nspiele=" + (Games ? 1 : 0) + "\r\nstumm=" + string.Join("|", Mute) + "\r\nabgleich=" + string.Join(",", Gains.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture))) + "\r\nthema=" + Theme + "\r\nsprache=" + Language + "\r\n";
     }
 
     public static State Load(string text)
@@ -225,7 +224,6 @@ sealed class State
                 case "helligkeit": if (ok) s.Brightness = Math.Min(1, number); break;
                 case "tempo": if (ok) s.Speed = Math.Min(1, number); break;
                 case "effekt": if (Effects.Contains(value)) s.Effect = value; break;
-                case "stil": s.Retro = value == "retro"; break;
                 case "thema": if (value.Length > 0 && value.All(char.IsLetter)) s.Theme = value; break;
                 case "sprache": if (value.Length > 1 && value.Length < 5 && value.All(char.IsLetter)) s.Language = value; break;
                 case "an": s.On = value != "0"; break;

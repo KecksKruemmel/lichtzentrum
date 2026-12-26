@@ -15,31 +15,17 @@ static class Ton
     static readonly FontFamily signs = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static string shown = "";
 
-    static Ton() { Set(false, "dunkel"); }
+    static Ton() { Set("dunkel"); }
 
     public static string[] Find(string id) { return Themen.Alle.FirstOrDefault(t => t[0] == id) ?? Themen.Alle[0]; }
     public static Color Hex(string hex) { return (Color)ColorConverter.ConvertFromString("#" + hex); }
     public static Color Veil(Color c, double part) { return Color.FromArgb((byte)Math.Round(255 * part), c.R, c.G, c.B); }
     static Color Mix(Color a, Color b, double part) { return Color.FromRgb((byte)(a.R + (b.R - a.R) * part), (byte)(a.G + (b.G - a.G) * part), (byte)(a.B + (b.B - a.B) * part)); }
 
-    public static void Set(bool plain, string id)
+    public static void Set(string id)
     {
-        Lettering.Plain = plain;
-        string now = plain + id;
-        if (now == shown) return;
-        shown = now;
-        if (!plain)
-        {
-            Bright.Color = Color.FromRgb(236, 236, 240);
-            Soft.Color = Color.FromRgb(168, 168, 178);
-            Dim.Color = Color.FromRgb(112, 112, 122);
-            Karte.Color = Color.FromRgb(24, 24, 28);
-            Rand.Color = Color.FromRgb(66, 66, 74);
-            Bahn.Color = Color.FromRgb(52, 52, 60);
-            Knauf.Color = Bright.Color;
-            Fokus.Color = Color.FromArgb(200, 255, 200, 170);
-            return;
-        }
+        if (id == shown) return;
+        shown = id;
         string[] t = Find(id);
         bool dark = t[8] == "1";
         Color text = Hex(t[4]), muted = Hex(t[5]);

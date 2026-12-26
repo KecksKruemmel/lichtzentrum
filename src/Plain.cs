@@ -101,8 +101,8 @@ sealed class Plain : Window
         };
         syncs.Add(() => { if (!hex.IsKeyboardFocusWithin) hex.Text = Chosen(engine.State, engine.State.Brightness); });
 
-        Button("Minimieren", 1176, 18, 30, 28, d => Ton.Sign(d, "\uE921", 15, 14, 10, Ton.Bright)).Click += (s, e) => WindowState = WindowState.Minimized;
-        Button("Schließen, Licht bleibt an", 1208, 18, 30, 28, d => Ton.Sign(d, "\uE8BB", 15, 14, 10, Ton.Bright)).Click += (s, e) => Hide();
+        Button("Minimieren", 1176, 18, 30, 28, d => Fenster(d, "\uE921")).Click += (s, e) => WindowState = WindowState.Minimized;
+        Button("Schließen, Licht bleibt an", 1208, 18, 30, 28, d => Fenster(d, "\uE8BB")).Click += (s, e) => Hide();
         Corner("PC im Zimmer", 0, 540, 160, 126, 232);
         Corner("Tastatur im Zimmer", 3, 214, 372, 196, 52);
         Corner("Wandlicht im Zimmer", 1, 52, 236, 60, 90);
@@ -112,7 +112,7 @@ sealed class Plain : Window
         Canvas.SetLeft(pages, 48);
         Canvas.SetTop(pages, 72);
         canvas.Children.Add(pages);
-        canvas.Children.Add(pill = new Sketch { Paint = d => d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(pillX.At, 23, Math.Max(0, pillW.At), 31), 7, 7) });
+        canvas.Children.Add(pill = new Sketch { Paint = d => Stoff.Reiter(d, new Rect(pillX.At, 23, Math.Max(2, pillW.At), 31), 7) });
         gliders.Add((step, snap) =>
         {
             pillX.To = Canvas.GetLeft(tabs[pages.Page]);
@@ -184,8 +184,6 @@ sealed class Plain : Window
         syncing = true;
         foreach (var a in syncs) a();
         syncing = false;
-        Rgb held = Panel.Lift(second ? engine.State.Second : engine.State.Color);
-        Tile.Accent = Panel.Screen(held.Max > 0.02 ? held : new Rgb(0.4, 0.4, 0.4));
         pages.Sync();
         Look();
     }
@@ -257,6 +255,12 @@ sealed class Plain : Window
 
     static FormattedText Set(string words, double size, Brush brush, bool bold) { return new FormattedText(words, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, bold ? strong : text, size, brush, 1.0); }
 
+    static void Fenster(DrawingContext d, string sign)
+    {
+        Stoff.Knopf(d, new Point(15, 14), 11);
+        Ton.Sign(d, sign, 15, 14, 8, Ton.Bright);
+    }
+
     static void Write(DrawingContext d, string words, double x, double y, double size, Brush brush, double align = 0.5, bool bold = false, double room = 0)
     {
         var line = Set(words, size, brush, bold);
@@ -270,7 +274,8 @@ sealed class Plain : Window
         d.DrawRoundedRectangle(Ton.Leiste, new Pen(Stoff.Tief, 3), new Rect(46.5, 70.5, 675, 363), 9, 9);
         Stoff.Platte(d, new Rect(38, 636, 692, 158), 16, true);
         Stoff.Platte(d, new Rect(764, 654, 468, 140), 16, true);
-        Write(d, "Lichtzentrum", 48, 38, 17, Ton.Bright, 0, true);
+        Write(d, "Licht", 48, 38, 17, Ton.Bright, 0, true);
+        Write(d, "zentrum", 48 + Set("Licht", 17, Ton.Bright, true).Width, 38, 17, Ton.Akzent, 0, true);
         Write(d, Sprache.T("Kanäle"), 434, 616, 12.5, Ton.Dim);
         Write(d, Sprache.T("Szenen"), 1164, 60, 12.5, Ton.Dim);
         Write(d, Sprache.T("Speicher"), 1111, 622, 12.5, Ton.Dim, 0);

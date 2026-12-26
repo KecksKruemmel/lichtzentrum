@@ -17,13 +17,6 @@ Beenden|Quit|Quitter|Salir|Zakończ|Çıkış
 An|On|Activé|Sí|Wł.|Açık
 Aus|Off|Désactivé|No|Wył.|Kapalı
 Ändern|Change|Modifier|Cambiar|Zmień|Değiştir
-Gerät|Device|Appareil|Aparato|Urządzenie|Cihaz
-Silber|Silver|Argent|Plata|Srebro|Gümüş
-Creme|Cream|Crème|Crema|Kremowy|Krem
-Nussbaum|Walnut|Noyer|Nogal|Orzech|Ceviz
-Nachtblau|Night blue|Bleu nuit|Azul noche|Granat|Gece mavisi
-Funkgrün|Radio green|Vert radio|Verde radio|Radiowa zieleń|Telsiz yeşili
-Retro sieht aus wie ein echtes Gerät|Retro looks like a real device|Rétro ressemble à un vrai appareil|Retro parece un aparato de verdad|Retro wygląda jak prawdziwe urządzenie|Retro gerçek bir cihaz gibi görünür
 Zimmer|Room|Pièce|Cuarto|Pokój|Oda
 Start|Home|Accueil|Inicio|Start|Ana sayfa
 Effekte|Effects|Effets|Efectos|Efekty|Efekt
@@ -58,7 +51,6 @@ Weiß auf allen Geräten angleichen|Match white across all devices|Accorder le b
 Auslastung und Temperaturen|Load and temperatures|Charge et températures|Carga y temperaturas|Obciążenie i temperatury|Yük ve sıcaklıklar
 Das laufende Spiel steuert das Licht|The running game controls the light|Le jeu en cours pilote la lumière|El juego en marcha controla la luz|Uruchomiona gra steruje światłem|Çalışan oyun ışığı yönetir
 Automatik, Programm und Sicherung|Automation, program and backup|Automatismes, programme et sauvegarde|Automatización, programa y copia de seguridad|Automatyka, program i kopia zapasowa|Otomatik, program ve yedek
-Stil und Theme|Style and theme|Style et thème|Estilo y tema|Styl i motyw|Stil ve tema
 Alltag|Everyday|Quotidien|Diario|Codzienna|Günlük
 Fokus|Focus|Focus|Enfoque|Skupienie|Odak
 Film|Movie|Film|Cine|Film|Film
@@ -279,8 +271,6 @@ Strg+Alt mit L, Bild auf, Bild ab, Pos1|Ctrl+Alt with L, Page Up, Page Down, Hom
 Mit Windows starten|Start with Windows|Démarrer avec Windows|Iniciar con Windows|Uruchamiaj z Windows|Windows ile başlat
 Spiele-Licht|Game light|Lumière de jeu|Luz de juego|Światło gier|Oyun ışığı
 Das laufende Spiel steuert das Licht. Einzelne Spiele stehen auf der Seite Spiele|The running game controls the light. Single games are on the Games page|Le jeu en cours pilote la lumière. Les jeux sont sur la page Jeux|El juego en marcha controla la luz. Cada juego está en la página Juegos|Uruchomiona gra steruje światłem. Poszczególne gry są na stronie Gry|Çalışan oyun ışığı yönetir. Oyunlar Oyun sayfasında
-Normal: schlichtes Fenster. Retro: das Gerät mit Knöpfen, Hebeln und Zimmer|Normal: plain window. Retro: the device with knobs, levers and room|Normal : fenêtre simple. Rétro : l'appareil avec boutons, leviers et pièce|Normal: ventana sencilla. Retro: el aparato con mandos, palancas y cuarto|Normalny: proste okno. Retro: urządzenie z pokrętłami, dźwigniami i pokojem|Normal: sade pencere. Retro: düğmeli, kollu ve odalı cihaz
-Normal ist dieses Fenster. Retro ist das Gerät mit Knöpfen, Hebeln und Zimmer|Normal is this window. Retro is the device with knobs, levers and room|Normal, c'est cette fenêtre. Rétro, c'est l'appareil avec boutons, leviers et pièce|Normal es esta ventana. Retro es el aparato con mandos, palancas y cuarto|Normalny to to okno. Retro to urządzenie z pokrętłami, dźwigniami i pokojem|Normal bu pencere. Retro, düğmeli, kollu ve odalı cihaz
 Klick nimmt die nächste Sprache|Click for the next language|Clic pour la langue suivante|Clic para el idioma siguiente|Klik wybiera następny język|Tıklamak sonraki dili seçer
 Sicherung|Backup|Sauvegarde|Copia de seguridad|Kopia zapasowa|Yedek
 Einstellungen sichern|Back up settings|Sauvegarder les réglages|Guardar ajustes|Zapisz ustawienia|Ayarları yedekle

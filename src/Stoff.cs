@@ -56,6 +56,13 @@ static class Stoff
         d.DrawLine(gleam, new Point(at.X + round, at.Y + 2.2), new Point(at.Right - round, at.Y + 2.2));
     }
 
+    public static void Reiter(DrawingContext d, Rect at, double round)
+    {
+        Color c = Ton.Akzent.Color;
+        for (int i = 3; i > 0; i--) d.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb((byte)(46 / i), c.R, c.G, c.B)), 1 + i * 2), at, round, round);
+        d.DrawRoundedRectangle(Fläche, new Pen(Ton.Akzent, 1.5), at, round, round);
+    }
+
     public static void Mulde(DrawingContext d, Rect at, double round)
     {
         d.DrawRoundedRectangle(null, gleam, new Rect(at.X, at.Y + 1, at.Width, at.Height), round, round);

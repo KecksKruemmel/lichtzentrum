@@ -41,7 +41,7 @@ RAM-Licht geht nicht. Dafür bräuchte es einen Treiber tief im System, und den 
 
 * 42 Effekte, einige davon reagieren auf Musik
 * Im Spiel reagiert das ganze Licht mit: Feuer, Lava, Frost, Gift, Treffer, Explosionen und mehr, je nachdem was das Spiel meldet
-* Zwei Stile: Normal mit 12 Themes oder Retro, das wie ein altes Gerät aussieht
+* 12 Themes, hell und dunkel, die sofort umschalten
 * Sechs Sprachen: Deutsch, Englisch, Französisch, Spanisch, Polnisch, Türkisch
 * Jeder Kanal kann seinen eigenen Effekt haben, die Tastatur lässt sich Taste für Taste bemalen
 * 6 fertige Szenen und Platz für 12 eigene

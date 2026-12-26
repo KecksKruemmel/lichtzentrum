@@ -17,61 +17,49 @@ static class Lettering
     public static Brush Soft { get { return Ton.Soft; } }
     public static Brush Dim { get { return Ton.Dim; } }
 
-    public static bool Plain;
     static readonly Typeface easy = new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
 
-    public static double Wide(string text, double size, double gap) { return text.Sum(c => new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, Bright, 1.0).WidthIncludingTrailingWhitespace + gap); }
-
-    public static void Draw(DrawingContext d, string text, double x, double y, double size, Brush brush, double gap, double align, double room = 9999, bool strong = false)
+    public static void Draw(DrawingContext d, string text, double x, double y, double size, Brush brush, double align, double room = 9999, bool strong = false)
     {
-        text = Sprache.T(Plain && text == "TASTATUR" ? "Tastatur" : text);
-        if (Plain)
-        {
-            var line = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, strong ? face : easy, size < 11 ? size + 2 : size, brush, 1.0) { MaxTextWidth = Math.Max(10, room), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
-            d.DrawText(line, new Point(x - line.Width * align, y - line.Height / 2));
-            return;
-        }
-        if (gap > 0.6) text = Sprache.Upper(text);
-        Func<string, List<FormattedText>> set = t => t.Select(c => new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, size, brush, 1.0)).ToList();
-        Func<List<FormattedText>, double> wide = l => l.Sum(f => f.WidthIncludingTrailingWhitespace) + gap * Math.Max(0, l.Count - 1);
-        var letters = set(text);
-        while (wide(letters) > room && text.Length > 2) letters = set((text = text.Substring(0, text.Length - 1)) + "…");
-        x -= wide(letters) * align;
-        foreach (var f in letters)
-        {
-            d.DrawText(f, new Point(x, y - f.Height / 2));
-            x += f.WidthIncludingTrailingWhitespace + gap;
-        }
+        text = Sprache.T(text == "TASTATUR" ? "Tastatur" : text);
+        var line = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, strong ? face : easy, size < 11 ? size + 2 : size, brush, 1.0) { MaxTextWidth = Math.Max(10, room), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+        d.DrawText(line, new Point(x - line.Width * align, y - line.Height / 2));
     }
 }
 
 sealed class Tile : Button
 {
-    static readonly Brush face = Fill(205, 30, 30, 35), faceOver = Fill(225, 44, 43, 49);
-    static readonly Pen edge = new Pen(Fill(255, 54, 54, 62), 1), focus = new Pen(Fill(200, 255, 200, 170), 1.5);
-    public static Color Accent = Color.FromRgb(255, 184, 145);
     public Func<string> Text = () => "", Value;
     public Func<bool> Lit = () => false;
     public Func<bool> On;
-    public string Detail, Sign;
+    public string Detail;
     public string[] Theme, Choices;
-    public bool Row, Bare, Main;
+    public bool Row, Main;
     public WriteableBitmap Image;
     public Func<Rgb[]> Colors;
-    public bool Tab;
     public event Action Other;
     string shown = "";
     readonly Feder place = new Feder(0.34, 0.82, 0.004);
     bool placed;
 
-    static Brush Fill(byte a, byte r, byte g, byte b) { var x = new SolidColorBrush(Color.FromArgb(a, r, g, b)); x.Freeze(); return x; }
-
     public void Refresh()
     {
-        string now = Text() + "|" + (Value == null ? "" : Value()) + "|" + (On == null ? "" : On().ToString()) + "|" + Lit() + (Lit() ? Accent.ToString() : "") + (Colors == null ? "" : string.Concat(Colors().Select(State.ToHex)));
+        string now = Text() + "|" + (Value == null ? "" : Value()) + "|" + (On == null ? "" : On().ToString()) + "|" + Lit() + (Colors == null ? "" : string.Concat(Colors().Select(State.ToHex)));
         if (now == shown) return;
         shown = now;
         InvalidateVisual();
+    }
+
+    const double Field = 58;
+
+    public int Under
+    {
+        get
+        {
+            Point p = Mouse.GetPosition(this);
+            int hit = (int)Math.Floor((p.X - ActualWidth + 14) / Field + Choices.Length);
+            return IsMouseOver && hit >= 0 && hit < Choices.Length ? hit : -1;
+        }
     }
 
     double Goal { get { return On != null ? (On() ? 1 : 0) : Array.IndexOf(Choices, Value()); } }
@@ -94,79 +82,27 @@ sealed class Tile : Button
     {
         double w = ActualWidth, h = ActualHeight;
         bool lit = Lit();
-        if (Lettering.Plain) { Easy(d, w, h, lit); return; }
-        var accent = new SolidColorBrush(Accent);
-        if (Tab)
-        {
-            d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
-            Lettering.Draw(d, Text(), w / 2, h / 2, 9.5, lit ? Lettering.Bright : IsMouseOver ? Lettering.Soft : Lettering.Dim, 0.5, 0.5);
-            if (lit)
-            {
-                d.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(60, Accent.R, Accent.G, Accent.B)), null, new Rect(5, h - 6, w - 10, 6), 3, 3);
-                d.DrawRoundedRectangle(accent, null, new Rect(8, h - 4, w - 16, 2), 1, 1);
-            }
-        }
-        else
-        {
-            d.DrawRoundedRectangle(IsMouseOver ? faceOver : face, lit ? new Pen(accent, 1.5) : edge, new Rect(0.75, 0.75, w - 1.5, h - 1.5), 5, 5);
-            if (lit) d.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(34, Accent.R, Accent.G, Accent.B)), null, new Rect(1.5, 1.5, w - 3, h - 3), 4, 4);
-            Brush text = lit ? Lettering.Bright : Lettering.Soft;
-            if (Image != null)
-            {
-                d.PushClip(new RectangleGeometry(new Rect(5, 5, w - 10, h - 25), 3, 3));
-                d.DrawImage(Image, new Rect(4, 4, w - 8, h - 23));
-                d.Pop();
-                Lettering.Draw(d, Text(), w / 2, h - 10.5, 9.5, text, 0.9, 0.5, w - 8);
-            }
-            else if (Colors != null)
-            {
-                Rgb[] c = Colors();
-                for (int i = 0; i < c.Length; i++) d.DrawRoundedRectangle(new SolidColorBrush(Panel.Screen(c[i])), null, new Rect(9 + (w - 18) / c.Length * i, h - 13, (w - 18) / c.Length - 2, 4), 2, 2);
-                Lettering.Draw(d, Text(), w / 2, h / 2 - 5, 10, text, 0.9, 0.5, w - 12);
-            }
-            else if (Value != null)
-            {
-                Lettering.Draw(d, Text(), 12, h / 2, 10, Lettering.Soft, 1.1, 0);
-                Lettering.Draw(d, Value(), w - 12, h / 2, 10, lit ? accent : Lettering.Bright, 1.1, 1);
-            }
-            else Lettering.Draw(d, Text(), w / 2, h / 2, 10, text, 1.1, 0.5, w - 10);
-        }
-        if (IsKeyboardFocused && InputManager.Current.MostRecentInputDevice is KeyboardDevice) d.DrawRoundedRectangle(null, focus, new Rect(0.75, 0.75, w - 1.5, h - 1.5), 5, 5);
-    }
-
-    void Easy(DrawingContext d, double w, double h, bool lit)
-    {
         Rect all = new Rect(0.5, 0.5, w - 1, h - 1);
         double round = Math.Min(7, h / 4);
         if (!placed && (On != null || Choices != null)) { place.Jump(Goal); placed = true; }
         if (Theme != null) { Sample(d, w, h, lit); }
-        else if (Sign != null || Bare)
-        {
-            d.DrawRoundedRectangle(lit ? Ton.Wahl : IsMouseOver ? Ton.Hauch : Brushes.Transparent, null, new Rect(0, 0, w, h), 7, 7);
-            Brush ink = lit || IsMouseOver ? Ton.Bright : Ton.Dim;
-            if (Bare) Ton.Sign(d, Sign, w / 2, h / 2, 10, ink);
-            else
-            {
-                Ton.Sign(d, Sign, 19, h / 2, 15, ink);
-                Lettering.Draw(d, Text(), 38, h / 2, 13, lit ? Ton.Bright : Ton.Soft, 0, 0, w - 44, lit);
-            }
-        }
         else if (Row)
         {
             d.DrawRoundedRectangle(IsMouseOver ? Ton.Hauch : Brushes.Transparent, null, new Rect(1, 1, w - 2, h - 2), 7, 7);
-            Lettering.Draw(d, Text(), 12, Detail == null ? h / 2 : h / 2 - 7, 9.6, Ton.Bright, 0, 0, w - 130);
-            if (Detail != null) Lettering.Draw(d, Detail, 12, h / 2 + 7, 8.4, Ton.Dim, 0, 0, w - 130);
+            double room = Choices == null ? w - 130 : w - 34 - Field * Choices.Length;
+            Lettering.Draw(d, Text(), 12, Detail == null ? h / 2 : h / 2 - 7, 9.6, Ton.Bright, 0, room);
+            if (Detail != null) Lettering.Draw(d, Detail, 12, h / 2 + 7, 8.4, Ton.Dim, 0, room);
             if (On != null) Ton.Switch(d, w - 41, h / 2, place.At, 0.81);
             else if (Choices != null)
             {
-                double each = 58, from = w - 14 - each * Choices.Length;
+                double each = Field, from = w - 14 - each * Choices.Length;
                 d.DrawRoundedRectangle(Ton.Leiste, Ton.Linie, new Rect(from - 2, h / 2 - 13, each * Choices.Length + 4, 26), 6, 6);
                 var here = new Rect(from + place.At * each, h / 2 - 11, each, 22);
                 d.DrawRoundedRectangle(Ton.Karte, Ton.Linie, here, 5, 5);
                 d.DrawRoundedRectangle(Ton.Wahl, null, here, 5, 5);
                 for (int i = 0; i < Choices.Length; i++)
                 {
-                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, Choices[i] == Value() ? Ton.Bright : Ton.Dim, 0, 0.5, each);
+                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, Choices[i] == Value() ? Ton.Bright : Ton.Dim, 0.5, each);
                 }
             }
             else if (Value != null) Pill(d, Value(), w - 12, h / 2);
@@ -181,7 +117,7 @@ sealed class Tile : Button
                 d.PushClip(new RectangleGeometry(new Rect(4, 4, w - 8, h - 23), 4, 4));
                 d.DrawImage(Image, new Rect(3, 3, w - 6, h - 21));
                 d.Pop();
-                Lettering.Draw(d, Text(), w / 2, h - 10, 9, text, 0, 0.5, w - 8);
+                Lettering.Draw(d, Text(), w / 2, h - 10, 9, text, 0.5, w - 8);
             }
             else if (Colors != null)
             {
@@ -189,15 +125,15 @@ sealed class Tile : Button
                 var strip = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
                 for (int i = 0; i < c.Length; i++) strip.GradientStops.Add(new GradientStop(Panel.Screen(c[i]), c.Length == 1 ? 0 : 0.2 + 0.6 * i / (c.Length - 1)));
                 d.DrawRoundedRectangle(strip, null, new Rect(6, 6, w - 12, h - 32), 4, 4);
-                Lettering.Draw(d, Text(), 9, h - 13.5, w > 125 ? 13 : 9.6, text, 0, 0, w - 16);
+                Lettering.Draw(d, Text(), 9, h - 13.5, w > 125 ? 13 : 9.6, text, 0, w - 16);
             }
             else if (Value != null)
             {
-                Lettering.Draw(d, Text(), 12, h / 2, 9.6, Ton.Bright, 0, 0, w - 90);
+                Lettering.Draw(d, Text(), 12, h / 2, 9.6, Ton.Bright, 0, w - 90);
                 if (On != null) Ton.Switch(d, w - 39, h / 2, place.At, 0.81);
-                else Lettering.Draw(d, Value(), w - 12, h / 2, 9.4, lit ? Ton.Akzent : Ton.Dim, 0, 1);
+                else Lettering.Draw(d, Value(), w - 12, h / 2, 9.4, lit ? Ton.Akzent : Ton.Dim, 1);
             }
-            else Lettering.Draw(d, Text(), w / 2, h / 2, h > 29 && Parent is Canvas && ((Canvas)Parent).Width > 800 ? 12.5 : 9.6, Main ? (Brush)Ink : text, 0, 0.5, w - 10);
+            else Lettering.Draw(d, Text(), w / 2, h / 2, h > 29 && Parent is Canvas && ((Canvas)Parent).Width > 800 ? 12.5 : 9.6, Main ? (Brush)Ink : text, 0.5, w - 10);
         }
         if (IsKeyboardFocused && InputManager.Current.MostRecentInputDevice is KeyboardDevice) d.DrawRoundedRectangle(null, Ton.Tastatur, new Rect(0.75, 0.75, w - 1.5, h - 1.5), round, round);
     }
@@ -209,7 +145,7 @@ sealed class Tile : Button
         var size = new FormattedText(Sprache.T(text), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10.4, Ton.Bright, 1.0);
         double wide = Math.Max(54, size.Width + 22);
         d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(right - wide, y - 10, wide, 20), 5, 5);
-        Lettering.Draw(d, text, right - wide / 2, y, 9.2, Ton.Bright, 0, 0.5, wide - 8);
+        Lettering.Draw(d, text, right - wide / 2, y, 9.2, Ton.Bright, 0.5, wide - 8);
     }
 
     void Sample(DrawingContext d, double w, double h, bool lit)
@@ -227,7 +163,7 @@ sealed class Tile : Button
         d.DrawRoundedRectangle(ink(6), null, new Rect(w - 42, low - 26, 24, 9), 3, 3);
         d.Pop();
         d.DrawRoundedRectangle(null, lit ? new Pen(Ton.Akzent, 2) : IsMouseOver ? new Pen(Ton.Dim, 1) : Ton.Linie, new Rect(1, 1, w - 2, low - 2), 7, 7);
-        Lettering.Draw(d, Text(), 3, h - 8, 9.2, lit ? Ton.Bright : Ton.Soft, 0, 0, w - 6, lit);
+        Lettering.Draw(d, Text(), 3, h - 8, 9.2, lit ? Ton.Bright : Ton.Soft, 0, w - 6, lit);
     }
 }
 
@@ -235,8 +171,6 @@ sealed class Bar : Slider
 {
     public Func<double, string> Write;
     public string Label;
-    public bool Slim;
-    public Brush Track;
 
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e) { Focus(); CaptureMouse(); Pull(e); e.Handled = true; }
     protected override void OnMouseMove(MouseEventArgs e) { if (IsMouseCaptured) Pull(e); }
@@ -244,25 +178,18 @@ sealed class Bar : Slider
     protected override void OnMouseWheel(MouseWheelEventArgs e) { Value += SmallChange * Math.Sign(e.Delta); e.Handled = true; }
     protected override void OnValueChanged(double before, double now) { base.OnValueChanged(before, now); InvalidateVisual(); }
     protected override void OnIsKeyboardFocusedChanged(DependencyPropertyChangedEventArgs e) { base.OnIsKeyboardFocusedChanged(e); InvalidateVisual(); }
-    double Room { get { return ActualWidth - (Slim ? 52 : 0); } }
-    void Pull(MouseEventArgs e) { Value = Minimum + (Maximum - Minimum) * Math.Max(0, Math.Min(1, (e.GetPosition(this).X - 6) / (Room - 12))); }
+    void Pull(MouseEventArgs e) { Value = Minimum + (Maximum - Minimum) * Math.Max(0, Math.Min(1, (e.GetPosition(this).X - 6) / (ActualWidth - 12))); }
 
     protected override void OnRender(DrawingContext d)
     {
-        double w = Room, at = 6 + (w - 12) * (Value - Minimum) / (Maximum - Minimum), y = Slim ? ActualHeight / 2 : ActualHeight - 9;
-        Brush accent = Lettering.Plain ? Ton.Akzent : new SolidColorBrush(Tile.Accent), groove = Ton.Bahn;
+        double w = ActualWidth, at = 6 + (w - 12) * (Value - Minimum) / (Maximum - Minimum), y = ActualHeight - 9;
+        Brush accent = Ton.Akzent, groove = Ton.Bahn;
         Hit.Draw(d, this, 5);
-        if (Slim) Lettering.Draw(d, Write(Value), ActualWidth - 4, y, 12, Ton.Soft, 0, 1);
-        else
-        {
-            Lettering.Draw(d, Label, 6, 9, 9.5, Lettering.Soft, 1.1, 0);
-            Lettering.Draw(d, Write(Value), w - 6, 9, 9.5, Lettering.Bright, 0.8, 1);
-        }
-        if (Track != null) d.DrawRoundedRectangle(Track, null, new Rect(6, y - 3, w - 12, 6), 3, 3);
-        else d.DrawRoundedRectangle(groove, null, new Rect(6, y - 1.5, w - 12, 3), 1.5, 1.5);
-        if (Track == null) d.DrawRoundedRectangle(accent, null, new Rect(6, y - 1.5, Math.Max(0, at - 6), 3), 1.5, 1.5);
-        if (Lettering.Plain) d.DrawEllipse(Ton.Knauf, new Pen(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), 1), new Point(at, y), 6.5, 6.5);
-        else d.DrawEllipse(Lettering.Bright, null, new Point(at, y), 5, 5);
+        Lettering.Draw(d, Label, 6, 9, 9.5, Lettering.Soft, 0);
+        Lettering.Draw(d, Write(Value), w - 6, 9, 9.5, Lettering.Bright, 1);
+        d.DrawRoundedRectangle(groove, null, new Rect(6, y - 1.5, w - 12, 3), 1.5, 1.5);
+        d.DrawRoundedRectangle(accent, null, new Rect(6, y - 1.5, Math.Max(0, at - 6), 3), 1.5, 1.5);
+        d.DrawEllipse(Ton.Knauf, new Pen(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), 1), new Point(at, y), 6.5, 6.5);
     }
 }
 
@@ -305,7 +232,7 @@ sealed class KeyMap : Control
         d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
         if (keys.X.Length < 2)
         {
-            Lettering.Draw(d, "Tastatur nicht verbunden", ActualWidth / 2, ActualHeight / 2, 11, Lettering.Dim, 1.6, 0.5);
+            Lettering.Draw(d, "Tastatur nicht verbunden", ActualWidth / 2, ActualHeight / 2, 11, Lettering.Dim, 0.5);
             return;
         }
         var s = state();
@@ -318,7 +245,7 @@ sealed class KeyMap : Control
             d.DrawRoundedRectangle(new SolidColorBrush(c), own ? rim : null, Place(i), 3, 3);
             string label = KeyNumbers.Label(i < keys.Keys.Length ? keys.Keys[i] : 0);
             Rect r = Place(i);
-            if (label != "") Lettering.Draw(d, label, r.X + r.Width / 2, r.Y + r.Height / 2, 9, 0.3 * c.R + 0.59 * c.G + 0.11 * c.B > 120 ? Brushes.Black : own || Lettering.Plain ? Brushes.White : Lettering.Soft, 0, 0.5);
+            if (label != "") Lettering.Draw(d, label, r.X + r.Width / 2, r.Y + r.Height / 2, 9, 0.3 * c.R + 0.59 * c.G + 0.11 * c.B > 120 ? Brushes.Black : Brushes.White, 0.5);
         }
     }
 }
@@ -326,7 +253,6 @@ sealed class KeyMap : Control
 sealed class Curves : Control
 {
     const double Left = 190, Right = 652, Top = 34, Row = 78, Tall = 52;
-    static readonly Pen retro = new Pen(new SolidColorBrush(Color.FromRgb(44, 44, 52)), 1);
     int[] now = { Values.Missing, Values.Missing, Values.Missing, Values.Missing };
     int[][] history = { };
     double mouse = -1;
@@ -341,21 +267,21 @@ sealed class Curves : Control
     protected override void OnRender(DrawingContext d)
     {
         d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, ActualWidth, ActualHeight));
-        Pen line = Lettering.Plain ? Ton.Linie : retro;
+        Pen line = Ton.Linie;
         int end = Values.Minute, start = end - Values.Day;
         Func<int, double> at = minute => Left + (Right - Left) * (minute - start) / Values.Day;
-        Lettering.Draw(d, "Jetzt", 20, 16, 10, Lettering.Soft, 1.6, 0);
-        Lettering.Draw(d, "Letzte 24 Stunden", Left, 16, 10, Lettering.Soft, 1.6, 0);
+        Lettering.Draw(d, "Jetzt", 20, 16, 10, Lettering.Soft, 0);
+        Lettering.Draw(d, "Letzte 24 Stunden", Left, 16, 10, Lettering.Soft, 0);
         bool over = mouse >= Left && mouse <= Right && history.Length > 0;
         int[] near = over ? history.OrderBy(h => Math.Abs(at(h[0]) - mouse)).First() : null;
         if (over && Math.Abs(at(near[0]) - mouse) > 8) near = null;
-        if (near != null) Lettering.Draw(d, new DateTime(1970, 1, 1).AddMinutes(near[0]).ToLocalTime().ToString("HH:mm"), Right, 16, 10, Lettering.Bright, 0.8, 1);
-        Brush accent = Lettering.Plain ? Ton.Akzent : new SolidColorBrush(Tile.Accent);
+        if (near != null) Lettering.Draw(d, new DateTime(1970, 1, 1).AddMinutes(near[0]).ToLocalTime().ToString("HH:mm"), Right, 16, 10, Lettering.Bright, 1);
+        Brush accent = Ton.Akzent;
         for (int k = 0; k < 4; k++)
         {
             double y = Top + k * Row;
-            Lettering.Draw(d, Values.Names[k], 20, y + 8, 9.5, Lettering.Dim, 1.1, 0);
-            Lettering.Draw(d, Write(now[k], k), 20, y + 32, 22, Lettering.Bright, 0, 0);
+            Lettering.Draw(d, Values.Names[k], 20, y + 8, 9.5, Lettering.Dim, 0);
+            Lettering.Draw(d, Write(now[k], k), 20, y + 32, 22, Lettering.Bright, 0);
             d.DrawLine(line, new Point(Left, y), new Point(Right, y));
             d.DrawLine(line, new Point(Left, y + Tall), new Point(Right, y + Tall));
             var shape = new StreamGeometry();
@@ -374,10 +300,10 @@ sealed class Curves : Control
             double x = at(near[0]), dot = y + Tall - Tall * Math.Min(100, near[k + 1]) / 100.0;
             d.DrawLine(line, new Point(x, y), new Point(x, y + Tall));
             d.DrawEllipse(Lettering.Bright, null, new Point(x, dot), 3, 3);
-            Lettering.Draw(d, Write(near[k + 1], k), x > Right - 60 ? x - 8 : x + 8, y + 9, 10, Lettering.Bright, 0.4, x > Right - 60 ? 1 : 0);
+            Lettering.Draw(d, Write(near[k + 1], k), x > Right - 60 ? x - 8 : x + 8, y + 9, 10, Lettering.Bright, x > Right - 60 ? 1 : 0);
         }
-        for (int h = 0; h <= 24; h += 6) Lettering.Draw(d, h == 24 ? "Jetzt" : "-" + (24 - h) + " H", Left + (Right - Left) * h / 24.0, H, 9, Lettering.Dim, 0.6, h / 24.0);
-        if (history.Length < 2) Lettering.Draw(d, "Der Verlauf füllt sich, ein Wert je Minute", (Left + Right) / 2, Top + Tall / 2, 9.5, Lettering.Dim, 1, 0.5);
+        for (int h = 0; h <= 24; h += 6) Lettering.Draw(d, h == 24 ? "Jetzt" : "-" + (24 - h) + " H", Left + (Right - Left) * h / 24.0, H, 9, Lettering.Dim, h / 24.0);
+        if (history.Length < 2) Lettering.Draw(d, "Der Verlauf füllt sich, ein Wert je Minute", (Left + Right) / 2, Top + Tall / 2, 9.5, Lettering.Dim, 0.5);
     }
 
     const double H = 349;
@@ -502,7 +428,7 @@ sealed class Pages : Canvas
             curves = null;
             Array.Clear(gains, 0, gains.Length);
             size = floor = null;
-            new Action[] { null, EffectPage, ChannelPage, KeyPage, ScenePage, ProgramPage, BalancePage, ValuePage, GamePage, Lettering.Plain ? (Action)EasyMore : MorePage, LookPage }[Page]();
+            new Action[] { null, EffectPage, ChannelPage, KeyPage, ScenePage, ProgramPage, BalancePage, ValuePage, GamePage, MorePage, LookPage }[Page]();
             since = 1;
             reading.IsEnabled = curves != null || Page == GamesAt;
         }
@@ -559,8 +485,8 @@ sealed class Pages : Canvas
     const double calmTime = 7.3;
 
     static readonly double[] margins = { 0, 12.4, 20, 16, 20, 20, 20, 0, 20, 0, 0 };
-    double Near { get { return Lettering.Plain ? margins[Page] : 0; } }
-    double Rise { get { return Lettering.Plain && (Page == 2 || Page >= 4 && Page <= 6) ? 17 : 0; } }
+    double Near { get { return margins[Page]; } }
+    double Rise { get { return Page == 2 || Page >= 4 && Page <= 6 ? 17 : 0; } }
     double Stretch { get { return W / (W - 2 * Near); } }
 
     T Put<T>(T control, string name, double x, double y, double w, double h, string tip = null) where T : Control
@@ -591,7 +517,7 @@ sealed class Pages : Canvas
     {
         public string Text;
         public bool Dim;
-        protected override void OnRender(DrawingContext d) { Lettering.Draw(d, Text, 0, 0, Dim ? 9.5 : 10, Dim ? Lettering.Dim : Lettering.Soft, Dim ? 0.4 : 1.6, 0); }
+        protected override void OnRender(DrawingContext d) { Lettering.Draw(d, Text, 0, 0, Dim ? 9.5 : 10, Dim ? Lettering.Dim : Lettering.Soft, 0); }
     }
 
     static string Title(string name) { return name == "" ? "" : char.ToUpper(name[0]) + name.Substring(1); }
@@ -698,8 +624,10 @@ sealed class Pages : Canvas
         }
         Say("Jetziges Licht speichern", 20, 284);
         var box = new TextBox { Text = naming, MaxLength = 14, Width = 300, Height = 34, FontSize = 13 };
-        if (Lettering.Plain) { Ton.Box(box); box.Background = Ton.Karte; box.FontSize = 11.5; box.Padding = new Thickness(8, 0, 8, 0); }
-        else { box.Background = new SolidColorBrush(Color.FromRgb(30, 30, 35)); box.Foreground = box.CaretBrush = Lettering.Bright; box.BorderBrush = new SolidColorBrush(Color.FromRgb(70, 70, 80)); box.Padding = new Thickness(8, 7, 8, 0); }
+        Ton.Box(box);
+        box.Background = Ton.Karte;
+        box.FontSize = 11.5;
+        box.Padding = new Thickness(8, 0, 8, 0);
         AutomationProperties.SetName(box, Sprache.T("Name der Szene"));
         Canvas.SetLeft(box, 20 - Near);
         box.Width *= Stretch;
@@ -786,7 +714,7 @@ sealed class Pages : Canvas
 
     void ValuePage()
     {
-        if (Lettering.Plain) Karte.Place(body, 0, 0, W, H, 8);
+        Karte.Place(body, 0, 0, W, H, 8);
         curves = new Curves { Width = W, Height = H };
         AutomationProperties.SetName(curves, Sprache.T("Messwerte der letzten 24 Stunden"));
         body.Children.Add(curves);
@@ -801,7 +729,7 @@ sealed class Pages : Canvas
         {
             string name = names[i];
             bool live = Library.Live.Contains(name);
-            var tile = Put("Spiel " + name, () => Lettering.Plain ? Ton.Game(name) : name, 20 + i % 3 * 214, 32 + i / 3 * 31, 204, 28, () => engine.Change(s => s.Mute = s.Mute.Contains(name) ? s.Mute.Where(n => n != name).ToArray() : s.Mute.Concat(new[] { name }).ToArray()), live ? tips[Array.IndexOf(Library.Live, name)] : "Farben aus dem Bild, Wucht aus dem Ton, roter Rand bei Treffern");
+            var tile = Put("Spiel " + name, () => Ton.Game(name), 20 + i % 3 * 214, 32 + i / 3 * 31, 204, 28, () => engine.Change(s => s.Mute = s.Mute.Contains(name) ? s.Mute.Where(n => n != name).ToArray() : s.Mute.Concat(new[] { name }).ToArray()), live ? tips[Array.IndexOf(Library.Live, name)] : "Farben aus dem Bild, Wucht aus dem Ton, roter Rand bei Treffern");
             tile.Value = () => !engine.State.Games || engine.State.Mute.Contains(name) ? "Aus" : engine.Gaming == name ? "Spielt" : live ? "Live" : "Bild";
             tile.Lit = () => engine.Gaming == name;
         }
@@ -810,7 +738,6 @@ sealed class Pages : Canvas
         show.Lit = () => games != null && games.Sampling != "";
         var all = Put("Spiele-Licht gesamt", () => "Gesamt", 448, 320, 204, 32, () => engine.Change(s => s.Games = !s.Games));
         all.Value = () => engine.State.Games ? "An" : "Aus";
-        all.Lit = () => engine.State.Games && !Lettering.Plain;
         all.On = () => engine.State.Games;
     }
 
@@ -823,28 +750,6 @@ sealed class Pages : Canvas
     };
 
     void MorePage()
-    {
-        Func<int, string> minutes = m => m == 0 ? "Aus" : m == 1 ? "Jede Minute" : Sprache.F("Alle {0} Min", m);
-        Func<int[], int, int> next = (list, now) => list[(Array.IndexOf(list, now) + 1) % list.Length];
-        Say("Automatik", 20, 26);
-        Option("Wechsel", "Holt der Reihe nach Szenen oder Effekte", 20, 44, () => minutes(engine.State.Cycle), () => engine.State.Cycle > 0, () => engine.Change(s => s.Cycle = next(cycles, s.Cycle)));
-        Option("Wechselt durch", null, 20, 86, () => engine.State.CycleEffects ? "Effekte" : "Szenen", () => false, () => engine.Change(s => s.CycleEffects = !s.CycleEffects));
-        Option("Leerlauf dunkel", "Ohne Maus und Tastatur wird es dunkel. Videos und Spiele zählen als Benutzung", 20, 128, () => engine.State.Idle == 0 ? "Aus" : Sprache.F("Nach {0} Min", engine.State.Idle), () => engine.State.Idle > 0, () => engine.Change(s => s.Idle = next(idles, s.Idle)));
-        Say("Programm", 352, 26);
-        Option("Tastenkürzel", "Strg+Alt mit L, Bild auf, Bild ab, Pos1", 352, 44, () => engine.State.Hotkeys ? "An" : "Aus", () => engine.State.Hotkeys, () => engine.Change(s => s.Hotkeys = !s.Hotkeys));
-        Option("Mit Windows starten", null, 352, 86, () => Startup.On ? "An" : "Aus", () => Startup.On, () => { Startup.On = !Startup.On; Refresh(); });
-        Option("Spiele-Licht", "Das laufende Spiel steuert das Licht. Einzelne Spiele stehen auf der Seite Spiele", 352, 128, () => engine.Gaming != "" ? engine.Gaming : engine.State.Games ? "An" : "Aus", () => engine.State.Games, () => engine.Change(s => s.Games = !s.Games));
-        Option("Stil", "Normal: schlichtes Fenster. Retro: das Gerät mit Knöpfen, Hebeln und Zimmer", 352, 170, () => engine.State.Retro ? "Retro" : "Normal", () => false, () => engine.Change(s => s.Retro = !s.Retro));
-        Option("Sprache", "Klick nimmt die nächste Sprache", 20, 170, Tongue, () => false, NextTongue);
-        Say("Sicherung", 20, 222);
-        Put("Einstellungen sichern", () => "Alles in Datei sichern", 20, 236, 300, 36, () => Files(true));
-        Put("Einstellungen laden", () => "Aus Datei laden", 352, 236, 300, 36, () => Files(false));
-        Say("Tastenkürzel: Strg+Alt+L an/aus, Bild auf und ab heller und dunkler, Pos1 nächste Szene.", 20, 290, true);
-        Say("Tipp-Effekte merken sich nur Ort und Zeit eines Anschlags, Ton und Bildschirm bleiben im Arbeitsspeicher.", 20, 310, true);
-        Say("RAM-Licht geht nur über einen Treiber tief im System. Den hat diese App absichtlich nicht.", 20, 330, true);
-    }
-
-    void EasyMore()
     {
         Func<int, string> minutes = m => m == 0 ? "Aus" : m == 1 ? "Jede Minute" : Sprache.F("Alle {0} Min", m);
         Func<int[], int, int> next = (list, now) => list[(Array.IndexOf(list, now) + 1) % list.Length];
@@ -875,30 +780,26 @@ sealed class Pages : Canvas
 
     void LookPage()
     {
-        Karte.Place(body, 0, 0, W, 80, 8);
-        var kind = Line("Stil", "Normal ist dieses Fenster. Retro ist das Gerät mit Knöpfen, Hebeln und Zimmer", 2, () => engine.Change(s => s.Retro = !s.Retro));
-        kind.Choices = new[] { "Normal", "Retro" };
-        kind.Value = () => engine.State.Retro ? "Retro" : "Normal";
-        Line("Sprache", "Klick nimmt die nächste Sprache", 40, NextTongue).Value = Tongue;
-        Say("Theme", 2, 96);
+        Karte.Place(body, 0, 0, W, 42, 8);
+        Tile tongue = null;
+        tongue = Line("Sprache", "Automatisch nimmt die Sprache von Windows", 2, () =>
+        {
+            int hit = tongue.Under;
+            Speak(hit >= 0 ? hit : (Array.FindIndex(Sprache.Alle, l => l[0] == Sprache.Wahl) + 1) % Sprache.Alle.Length);
+        });
+        tongue.Choices = Sprache.Alle.Select(l => l[0] == "auto" ? "Auto" : l[0].ToUpperInvariant()).ToArray();
+        tongue.Value = () => tongue.Choices[Array.FindIndex(Sprache.Alle, l => l[0] == Sprache.Wahl)];
+        Say("Theme", 2, 60);
         for (int i = 0; i < Themen.Alle.Length; i++)
         {
             string[] t = Themen.Alle[i];
-            var tile = Put("Theme " + t[1], () => t[1], i % 4 * 170, 107 + i / 4 * 85, 162, 80, () => engine.Change(s => s.Theme = t[0]));
+            var tile = Put("Theme " + t[1], () => t[1], i % 4 * 170, 72 + i / 4 * 96, 162, 90, () => engine.Change(s => s.Theme = t[0]));
             tile.Theme = t;
             tile.Lit = () => engine.State.Theme == t[0];
         }
     }
 
-    string Tongue() { return Sprache.Alle.First(l => l[0] == Sprache.Wahl)[1]; }
-    void NextTongue() { engine.Change(s => s.Language = Sprache.Alle[(Array.FindIndex(Sprache.Alle, l => l[0] == Sprache.Wahl) + 1) % Sprache.Alle.Length][0]); }
-
-    void Option(string name, string tip, double x, double y, Func<string> value, Func<bool> lit, Action click)
-    {
-        var tile = Put(name, () => name, x, y, 300, 36, click, tip);
-        tile.Value = value;
-        tile.Lit = lit;
-    }
+    void Speak(int which) { engine.Change(s => s.Language = Sprache.Alle[which][0]); }
 
     void Files(bool store)
     {
@@ -911,7 +812,6 @@ sealed class Pages : Canvas
             else if (new FileInfo(dialog.FileName).Length < 65536)
             {
                 var loaded = State.Load(File.ReadAllText(dialog.FileName));
-                loaded.Retro = engine.State.Retro;
                 loaded.Theme = engine.State.Theme;
                 loaded.Language = engine.State.Language;
                 engine.Replace(loaded);

@@ -23,28 +23,6 @@ static class Art
     }
 }
 
-sealed class Sheet
-{
-    readonly int width;
-    readonly int[] image, light;
-
-    public Sheet(string name)
-    {
-        var source = Art.Load(name);
-        width = source.PixelWidth;
-        image = new int[width * source.PixelHeight];
-        light = new int[image.Length];
-        source.CopyPixels(image, width * 4, 0);
-        Art.Load(name + "_licht").CopyPixels(light, width * 4, 0);
-    }
-
-    public void Stamp(WriteableBitmap plate, WriteableBitmap mark, Int32Rect from, int x, int y)
-    {
-        plate.WritePixels(from, image, width * 4, x, y);
-        mark.WritePixels(from, light, width * 4, x, y);
-    }
-}
-
 sealed class Table
 {
     public readonly int Width, Height;

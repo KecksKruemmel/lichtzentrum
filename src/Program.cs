@@ -16,7 +16,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Lichtzentrum")]
 [assembly: AssemblyProduct("Lichtzentrum")]
 [assembly: AssemblyCompany("Kecks")]
-[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyVersion("3.4.0.0")]
 
 static class Program
 {
@@ -25,7 +25,6 @@ static class Program
     static readonly string file = Path.Combine(folder, "einstellungen.txt");
     static Engine engine;
     static Application app;
-    static Panel panel;
     static Plain plain;
     static Forms.NotifyIcon tray;
     static DispatcherTimer saving, planning, watching;
@@ -56,7 +55,6 @@ static class Program
         app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         string text = File.Exists(file) ? File.ReadAllText(file) : null;
         var start = text == null ? new State() : State.Load(text);
-        if (text != null && !text.Contains("stil=")) start.Retro = true;
         Sprache.Set(start.Language);
         engine = new Engine(start, connected);
         saving = new DispatcherTimer { Interval = TimeSpan.FromSeconds(0.4) };
@@ -90,20 +88,9 @@ static class Program
 
     static void Show()
     {
-        bool retro = engine.State.Retro;
-        Ton.Set(!retro, engine.State.Theme);
-        if (retro)
-        {
-            if (plain != null) plain.Hide();
-            if (panel == null) panel = new Panel(engine, hidden, games);
-            panel.Open();
-        }
-        else
-        {
-            if (panel != null) panel.Hide();
-            if (plain == null) plain = new Plain(engine, hidden, games);
-            plain.Open();
-        }
+        Ton.Set(engine.State.Theme);
+        if (plain == null) plain = new Plain(engine, hidden, games);
+        plain.Open();
     }
 
     static void Plan()
@@ -128,8 +115,7 @@ static class Program
             Sprache.Set(s.Language);
             tray.ContextMenuStrip = Menu();
         }
-        if ((plain != null && plain.IsVisible && s.Retro) || (panel != null && panel.IsVisible && !s.Retro)) Show();
-        else if (plain != null && !s.Retro) Ton.Set(true, s.Theme);
+        if (plain != null) Ton.Set(s.Theme);
         strokes.Listen(engine.Listening);
         games.Mute(s.Mute);
         games.Listen(s.Games, !hidden);
@@ -329,8 +315,7 @@ static class Program
                 break;
             case "foto":
                 string picture = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "bilder", State.CleanName(value) + ".png");
-                if (hidden && Lettering.Plain && plain != null) plain.Shoot(picture);
-                else if (hidden && panel != null) panel.Shoot(picture);
+                if (hidden && plain != null) plain.Shoot(picture);
                 break;
             case "ende":
                 Leave();
