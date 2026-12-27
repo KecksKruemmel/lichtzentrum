@@ -24,6 +24,8 @@ static class Pruefung
         Settings();
         Scenes();
         Pro();
+        Rules();
+        Backups();
         Clock();
         Tones();
         Beats();
@@ -245,6 +247,39 @@ static class Pruefung
         Check("kaputte Pro-Werte schaden nicht", bad.Save() == new State().Save());
     }
 
+    static void Rules()
+    {
+        var s = new State();
+        s.Apply("5C9DFF - welle 40 70");
+        string mine = s.Capture(), rule = s.Scenes[4];
+        s.Apply(rule);
+        s.Brightness = 0.3;
+        var off = s.Copy();
+        off.On = false;
+        s.Return(rule, mine, true);
+        off.Return(rule, mine, true);
+        Check("nach der Programmregel altes Licht", s.Capture() == mine && s.On);
+        Check("währenddessen ausgeschaltet: altes Licht, aber aus", off.Capture() == mine && !off.On);
+        s.Apply(rule);
+        s.Return(rule, mine, false);
+        Check("war es vorher aus, ist es wieder aus", s.Capture() == mine && !s.On);
+        s.Apply("00FF00 - fest 50 100");
+        s.Return(rule, mine, true);
+        s.Return(null, mine, true);
+        Check("selbst Eingestelltes bleibt", s.Capture() == "00FF00 - fest 50 100");
+    }
+
+    static void Backups()
+    {
+        string good = new State().Save();
+        Check("eigene Sicherung gilt", State.IsBackup(good));
+        Check("leere, abgeschnittene und fremde Dateien gelten nicht", !new[] { "", new string('\0', 900), "quatsch\n", "meine_szenen=\n", good.TrimEnd() }.Any(State.IsBackup));
+        var heat = new Heat { Level = 1, Degrees = 80, Load = 99 };
+        heat.Fail();
+        heat.Read(99);
+        Check("GPU nicht lesbar: keine alten Werte", heat.Degrees == 0 && heat.Load == Values.Missing && heat.Level == 0.5);
+    }
+
     static void Clock()
     {
         var s = new State { Plan = true, PlanOn = 8 * 60, PlanOff = 23 * 60 };
@@ -289,7 +324,7 @@ static class Pruefung
         var g = Game.Cs2(Shot(40, 2, true));
         Check("CS2: Leben, Magazin, Bombe", g.Alive && Math.Abs(g.Health - 0.4) < 0.001 && g.Fill == 0.5 && g.Kills == 2 && g.Planted && g.Team == "CT");
         Check("CS2: beim Zusehen zählt fremdes Leben nicht", !Game.Cs2(Shot(90, 0, false, "8")).Alive);
-        Check("CS2: Menü und Unsinn sind kein Spiel", new[] { "", "{", "[]", "5", "{\"player\":{\"activity\":\"menu\"},\"map\":{}}", "{\"player\":5,\"map\":\"x\"}", new string('[', 5000) }.All(t => Game.Cs2(t) == null));
+        Check("CS2: Menü und Unsinn sind kein Spiel", new[] { "", "{", "[]", "5", "{\"player\":{\"activity\":\"menu\"},\"map\":{}}", "{\"player\":5,\"map\":\"x\"}", new string('[', 5000), "{\"a\":\"\\uZZZZ\"}" }.All(t => Game.Cs2(t) == null));
         var tank = Game.WarThunder("{\"valid\": true, \"army\": \"tank\", \"speed\": 12.0, \"crew_total\": 3.0, \"crew_current\": 1.0}", "");
         Check("War Thunder: Panzer", tank.Alive && Math.Abs(tank.Health - 1 / 3.0) < 0.001 && Math.Abs(tank.Fill - 0.2) < 0.001);
         Check("War Thunder: Flugzeug und Hangar", Game.WarThunder("{\"valid\":true,\"army\":\"air\"}", "{\"valid\":true,\"throttle 1, %\":80}").Fill == 0.8 && Game.WarThunder("{ \"valid\": false }", "") == null);
@@ -323,6 +358,16 @@ static class Pruefung
         Check("War Thunder: Nachbrenner, Boden, Sprit, Belastung", plane.Kind == "flug" && plane.Burn == 1 && plane.Hot && plane.Reload && plane.Smoke);
         Check("War Thunder: Ausgang", Game.Outcome("{\"status\":\"success\"}") == "sieg" && Game.Outcome("{\"status\":\"fail\"}") == "niederlage" && Game.Outcome("{\"status\":\"running\"}") == "" && Game.Outcome("x") == "");
         Check("CS2: Rundenende", Game.Cs2(Shot(50).Replace("\"phase\":\"live\"}", "\"phase\":\"over\",\"win_team\":\"CT\"}")).Cue == "sieg" && Game.Cs2(Shot(50).Replace("\"round\":{", "\"round\":{\"bomb\":\"exploded\",")).Cue == "explosion");
+        string fight = Shot(50).Replace("\"phase\":\"live\"}", "\"phase\":\"freezetime\"}").Replace("\"state\":\"active\",", "\"state\":\"active\",\"name\":\"weapon_molotov\",\"type\":\"Grenade\",").Replace("\"weapons\":", "\"match_stats\":{\"assists\":3,\"mvps\":2},\"weapons\":");
+        var buy = Game.Cs2(fight);
+        Check("CS2: Waffe in der Hand, Vorlagen, Sterne", buy.Own && buy.Hand == "brand" && buy.Clip == 15 && buy.Assists == 3 && buy.Stars == 2);
+        Check("CS2: Zuschauer schießt und punktet nicht", !Game.Cs2(Shot(90, 0, false, "8")).Own);
+        Func<string, int, int, string> end = (phase, ct, t) => Game.Cs2(Shot(50).Replace("\"map\":{\"phase\":\"live\"}", "\"map\":{\"phase\":\"" + phase + "\",\"team_ct\":{\"score\":" + ct + "},\"team_t\":{\"score\":" + t + "}}")).Cue;
+        Check("CS2: Spielende und Halbzeit", end("gameover", 13, 5) == "matchsieg" && end("gameover", 5, 13) == "matchniederlage" && end("gameover", 12, 12) == "" && end("intermission", 6, 6) == "halbzeit" && end("live", 6, 6) == "");
+        var landing = Game.WarThunder("{\"valid\":true,\"army\":\"air\"}", "{\"valid\":true,\"TAS, km/h\":250,\"gear, %\":100,\"AoA, deg\":25,\"M\":1.02}");
+        Check("War Thunder: Landung, Abriss, Mach", landing.Landing && landing.Stall && landing.Mach == 1.02 && !Game.WarThunder("{\"valid\":true,\"army\":\"air\"}", "{\"valid\":true,\"TAS, km/h\":0,\"gear, %\":100}").Landing);
+        var skid = Game.Beam(Dash(20, 3000, 1024 | 4 | 2), null, 9);
+        Check("BeamNG: Regelung, Handbremse, Fernlicht", skid.Slip && skid.Parked && skid.HighBeam && !car.Slip && !car.Parked && !car.HighBeam);
         bool fine = true;
         for (int k = 0; k < Game.Samples.Length; k++)
             for (double t = 0; t < Game.SampleTime(k); t += 0.1)
@@ -335,6 +380,7 @@ static class Pruefung
                     var g = scene.Play.Now = Game.Sample(k, t);
                     scene.Play.Health = g.Health; scene.Play.Fill = g.Fill; scene.Play.Extra = g.Extra; scene.Play.Light = g.Light; scene.Play.Ease(g, 99);
                     scene.Play.CueAge = t % 2; scene.Play.Hurt = t % 1; scene.Play.Punch = t % 0.7; scene.Play.Head = t % 0.9; scene.Play.Fall = t % 0.8;
+                    scene.Play.Fire = t % 0.6; scene.Play.Heal = t % 0.5; scene.Play.Spawn = t % 0.4; scene.Play.Assist = t % 0.3; scene.Play.Star = t % 1; scene.Play.Portal = t % 0.9; scene.Play.Boom = t % 0.8;
                     for (int i = 0; i < 44; i++)
                     {
                         var c = Fx.Lamp("spiel", scene, Tune.Plain, i % 8 / 7.0, i / 8 / 5.0, i > 40, i > 40 ? 1 + i % 2 : i % 2 * 3, i);
@@ -494,6 +540,18 @@ static class Pruefung
         float high = 0, low = 9;
         for (int i = 0; i < 30; i++) { wait(50); high = Math.Max(high, lamp(2).G); low = Math.Min(low, lamp(2).G); }
         Check("Bombe pocht", high > low + 0.15);
+        string burst = Shot(100);
+        engine.Play(Game.Cs2(burst));
+        wait(1500);
+        float calm = lamp(1).R;
+        engine.Play(Game.Cs2(burst.Replace("\"ammo_clip\":15", "\"ammo_clip\":14")));
+        wait(90);
+        Check("Schuss leuchtet auf", lamp(1).R > calm + 0.1);
+        wait(1200);
+        Check("und klingt ab", Math.Abs(lamp(1).R - calm) < 0.02);
+        engine.Play(Game.Cs2(burst));
+        wait(90);
+        Check("volles Magazin ist kein Schuss", Math.Abs(lamp(1).R - calm) < 0.02);
         engine.Play(Game.Cs2(Shot(0)));
         wait(1500);
         Check("nach dem Tod fast dunkel", lamp(0).Max < 0.3);

@@ -367,7 +367,7 @@ sealed class Heat
     IntPtr context;
     int adapter = -1;
     double wait;
-    bool broken;
+    DateTime again;
 
     public double Level = 0.5;
     public int Degrees;
@@ -376,11 +376,11 @@ sealed class Heat
     public void Read(double step)
     {
         wait -= step;
-        if (wait > 0 || broken) return;
+        if (wait > 0 || DateTime.UtcNow < again) return;
         wait = 2;
         try
         {
-            if (context == IntPtr.Zero && ADL2_Main_Control_Create(allocate, 1, out context) != 0) { broken = true; return; }
+            if (context == IntPtr.Zero && ADL2_Main_Control_Create(allocate, 1, out context) != 0) { Fail(); return; }
             for (int i = adapter < 0 ? 0 : adapter; i < 32; i++)
             {
                 var log = new int[1 + 256 * 2];
@@ -394,10 +394,19 @@ sealed class Heat
                 }
                 if (adapter >= 0) break;
             }
-            broken = true;
+            Fail();
         }
-        catch (DllNotFoundException) { broken = true; }
-        catch (EntryPointNotFoundException) { broken = true; }
+        catch (DllNotFoundException) { Fail(); }
+        catch (EntryPointNotFoundException) { Fail(); }
+    }
+
+    public void Fail()
+    {
+        Close();
+        Level = 0.5;
+        Degrees = 0;
+        Load = -1;
+        again = DateTime.UtcNow.AddMinutes(1);
     }
 
     public void Close()
@@ -406,7 +415,7 @@ sealed class Heat
         context = IntPtr.Zero;
         adapter = -1;
         wait = 0;
-        broken = false;
+        again = DateTime.MinValue;
     }
 
     [DllImport("atiadlxx.dll")] static extern int ADL2_Main_Control_Create(Allocate allocate, int connected, out IntPtr context);

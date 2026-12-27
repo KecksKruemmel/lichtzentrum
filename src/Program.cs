@@ -16,7 +16,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("Lichtzentrum")]
 [assembly: AssemblyProduct("Lichtzentrum")]
 [assembly: AssemblyCompany("Kecks")]
-[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
 
 static class Program
 {
@@ -164,13 +164,12 @@ static class Program
     static void Leave()
     {
         if (before == null) return;
-        string scene = ruled == "" ? null : engine.State.FindScene(ruled.Split(';')[1]), old = before;
-        bool on = wasOn;
+        engine.Change(Return);
         before = null;
         ruled = "";
-        if (scene == null || !engine.State.Matches(scene, false) || !engine.State.On) return;
-        engine.Change(x => { x.Apply(old); x.On = on; });
     }
+
+    static void Return(State s) { s.Return(s.FindScene(ruled.Split(';')[1]), before, wasOn); }
 
     static readonly int[] keys = { 0x4C, 0x21, 0x22, 0x24 };
 
@@ -255,10 +254,12 @@ static class Program
     static void Save()
     {
         saving.Stop();
+        var s = engine.State.Copy();
+        if (before != null) Return(s);
         try
         {
             Directory.CreateDirectory(folder);
-            File.WriteAllText(file + ".neu", engine.State.Save());
+            File.WriteAllText(file + ".neu", s.Save());
             if (File.Exists(file)) File.Replace(file + ".neu", file, null);
             else File.Move(file + ".neu", file);
         }
@@ -354,19 +355,29 @@ static class Program
         access.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User, PipeAccessRights.FullControl, AccessControlType.Allow));
         while (true)
         {
-            using (var pipe = new NamedPipeServerStream(PipeName, PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.None, 256, 0, access))
+            try
             {
-                pipe.WaitForConnection();
-                try
+                using (var pipe = new NamedPipeServerStream(PipeName, PipeDirection.In, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 256, 0, access))
                 {
-                    var buffer = new char[128];
-                    int length;
-                    using (var reader = new StreamReader(pipe)) length = reader.ReadBlock(buffer, 0, buffer.Length);
-                    string command = new string(buffer, 0, length).Trim();
+                    pipe.WaitForConnection();
+                    var buffer = new byte[256];
+                    int length = 0;
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    bool whole = false;
+                    while (length < buffer.Length)
+                    {
+                        var read = pipe.ReadAsync(buffer, length, buffer.Length - length);
+                        if (!read.Wait((int)Math.Max(0, 2000 - clock.ElapsedMilliseconds))) break;
+                        if (read.Result == 0) { whole = true; break; }
+                        length += read.Result;
+                    }
+                    if (!whole && length < buffer.Length) continue;
+                    string command = System.Text.Encoding.UTF8.GetString(buffer, 0, length).Trim('\uFEFF', ' ', '\r', '\n');
                     app.Dispatcher.BeginInvoke(new Action(() => Execute(command)));
                 }
-                catch (IOException) { }
             }
+            catch (IOException) { Thread.Sleep(100); }
+            catch (AggregateException) { Thread.Sleep(100); }
         }
     }
 }

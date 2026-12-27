@@ -96,22 +96,22 @@ sealed class Tile : Button
             else if (Choices != null)
             {
                 double each = Field, from = w - 14 - each * Choices.Length;
-                d.DrawRoundedRectangle(Ton.Leiste, Ton.Linie, new Rect(from - 2, h / 2 - 13, each * Choices.Length + 4, 26), 6, 6);
-                var here = new Rect(from + place.At * each, h / 2 - 11, each, 22);
-                d.DrawRoundedRectangle(Ton.Karte, Ton.Linie, here, 5, 5);
-                d.DrawRoundedRectangle(Ton.Wahl, null, here, 5, 5);
+                Stoff.Taste(d, new Rect(from - 2, h / 2 - 14, each * Choices.Length + 4, 28), 6);
+                Stoff.Reiter(d, new Rect(from + place.At * each, h / 2 - 12, each, 24), 5);
                 for (int i = 0; i < Choices.Length; i++)
                 {
-                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, Choices[i] == Value() ? Ton.Bright : Ton.Dim, 0.5, each);
+                    Lettering.Draw(d, Choices[i], from + (i + 0.5) * each, h / 2, 9.4, Choices[i] == Value() ? Ton.Akzent : Ton.Soft, 0.5, each);
                 }
             }
             else if (Value != null) Pill(d, Value(), w - 12, h / 2);
         }
         else
         {
-            d.DrawRoundedRectangle(Main ? Ton.Akzent : Ton.Karte, Main ? null : lit ? new Pen(Ton.Akzent, 1.5) : Ton.Linie, all, round, round);
-            if (IsMouseOver) d.DrawRoundedRectangle(Ton.Hauch, null, all, round, round);
-            Brush text = lit ? Ton.Bright : Ton.Soft;
+            if (Main) d.DrawRoundedRectangle(Ton.Akzent, null, all, round, round);
+            else if (lit) Stoff.Reiter(d, all, round);
+            else Stoff.Taste(d, new Rect(1, 0.5, w - 2, h - 2.5), round);
+            if (IsMouseOver && !lit) d.DrawRoundedRectangle(Ton.Hauch, null, all, round, round);
+            Brush text = lit ? Ton.Akzent : Ton.Bright;
             if (Image != null)
             {
                 d.PushClip(new RectangleGeometry(new Rect(4, 4, w - 8, h - 23), 4, 4));
@@ -129,7 +129,7 @@ sealed class Tile : Button
             }
             else if (Value != null)
             {
-                Lettering.Draw(d, Text(), 12, h / 2, 9.6, Ton.Bright, 0, w - 90);
+                Lettering.Draw(d, Text(), 12, h / 2, 9.6, text, 0, w - 90);
                 if (On != null) Ton.Switch(d, w - 39, h / 2, place.At, 0.81);
                 else Lettering.Draw(d, Value(), w - 12, h / 2, 9.4, lit ? Ton.Akzent : Ton.Dim, 1);
             }
@@ -144,26 +144,23 @@ sealed class Tile : Button
     {
         var size = new FormattedText(Sprache.T(text), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10.4, Ton.Bright, 1.0);
         double wide = Math.Max(54, size.Width + 22);
-        d.DrawRoundedRectangle(Ton.Wahl, null, new Rect(right - wide, y - 10, wide, 20), 5, 5);
+        Stoff.Taste(d, new Rect(right - wide, y - 11, wide, 21), 5);
         Lettering.Draw(d, text, right - wide / 2, y, 9.2, Ton.Bright, 0.5, wide - 8);
     }
 
     void Sample(DrawingContext d, double w, double h, bool lit)
     {
-        double low = h - 20;
-        Func<int, Brush> ink = i => new SolidColorBrush(Ton.Hex(Theme[i]));
-        d.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
-        d.PushClip(new RectangleGeometry(new Rect(2, 2, w - 4, low - 4), 6, 6));
-        d.DrawRectangle(ink(2), null, new Rect(0, 0, w, low));
-        d.DrawRectangle(ink(7), null, new Rect(0, 0, w * 0.27, low));
-        for (int i = 0; i < 3; i++) d.DrawRoundedRectangle(ink(i == 0 ? 4 : 5), null, new Rect(9, 11 + i * 9, w * 0.27 - (i == 1 ? 22 : 16), 3), 1.5, 1.5);
-        d.DrawRoundedRectangle(ink(3), null, new Rect(w * 0.27 + 8, 9, w * 0.73 - 18, low - 20), 4, 4);
-        d.DrawRoundedRectangle(ink(4), null, new Rect(w * 0.27 + 16, 17, 42, 3), 1.5, 1.5);
-        d.DrawRoundedRectangle(ink(5), null, new Rect(w * 0.27 + 16, 25, 28, 3), 1.5, 1.5);
-        d.DrawRoundedRectangle(ink(6), null, new Rect(w - 42, low - 26, 24, 9), 3, 3);
-        d.Pop();
-        d.DrawRoundedRectangle(null, lit ? new Pen(Ton.Akzent, 2) : IsMouseOver ? new Pen(Ton.Dim, 1) : Ton.Linie, new Rect(1, 1, w - 2, low - 2), 7, 7);
-        Lettering.Draw(d, Text(), 3, h - 8, 9.2, lit ? Ton.Bright : Ton.Soft, 0, w - 6, lit);
+        var all = new Rect(0.5, 0.5, w - 1, h - 1);
+        Color accent = Ton.Hex(Theme[6]);
+        d.DrawRoundedRectangle(new SolidColorBrush(Ton.Hex(Theme[lit ? 2 : 3])), lit || !IsMouseOver ? Ton.Linie : new Pen(Ton.Dim, 1), all, 6, 6);
+        d.DrawRoundedRectangle(new SolidColorBrush(accent), null, new Rect(w - 25, h / 2 - 6, 12, 12), 2, 2);
+        if (lit)
+        {
+            var tick = new Pen(new SolidColorBrush(accent), 1.8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            d.DrawLine(tick, new Point(13, h / 2 + 0.5), new Point(16.5, h / 2 + 4));
+            d.DrawLine(tick, new Point(16.5, h / 2 + 4), new Point(23, h / 2 - 4));
+        }
+        Lettering.Draw(d, Text(), lit ? 31 : 13, h / 2, 9.6, new SolidColorBrush(Ton.Hex(Theme[4])), 0, w - 60);
     }
 }
 
@@ -183,13 +180,11 @@ sealed class Bar : Slider
     protected override void OnRender(DrawingContext d)
     {
         double w = ActualWidth, at = 6 + (w - 12) * (Value - Minimum) / (Maximum - Minimum), y = ActualHeight - 9;
-        Brush accent = Ton.Akzent, groove = Ton.Bahn;
         Hit.Draw(d, this, 5);
         Lettering.Draw(d, Label, 6, 9, 9.5, Lettering.Soft, 0);
         Lettering.Draw(d, Write(Value), w - 6, 9, 9.5, Lettering.Bright, 1);
-        d.DrawRoundedRectangle(groove, null, new Rect(6, y - 1.5, w - 12, 3), 1.5, 1.5);
-        d.DrawRoundedRectangle(accent, null, new Rect(6, y - 1.5, Math.Max(0, at - 6), 3), 1.5, 1.5);
-        d.DrawEllipse(Ton.Knauf, new Pen(new SolidColorBrush(Color.FromArgb(50, 0, 0, 0)), 1), new Point(at, y), 6.5, 6.5);
+        Stoff.Skala(d, 6, w - 6, y, at, 7);
+        Stoff.Griff(d, new Rect(at - 5, y - 8, 10, 16), 3, false);
     }
 }
 
@@ -527,7 +522,7 @@ sealed class Pages : Canvas
         for (int i = 0; i < State.Effects.Length; i++)
         {
             string effect = State.Effects[i];
-            var tile = Put("Auswahl " + Title(effect), () => Title(effect), 12 + i % 7 * 93.2, 8 + i / 7 * 57.5, 88, 54, () => engine.Change(s => { s.Effect = effect; s.On = true; }), Panel.EffectTips[i]);
+            var tile = Put("Auswahl " + Title(effect), () => Title(effect), 12 + i % 8 * 81.5, 8 + i / 8 * 57.5, 77, 54, () => engine.Change(s => { s.Effect = effect; s.On = true; }), Panel.EffectTips[i]);
             tile.Lit = () => engine.State.Effect == effect;
             tile.Image = new WriteableBitmap(PreviewW, PreviewH, 96, 96, PixelFormats.Bgr32, null);
             RenderOptions.SetBitmapScalingMode(tile, BitmapScalingMode.Linear);
@@ -793,7 +788,7 @@ sealed class Pages : Canvas
         for (int i = 0; i < Themen.Alle.Length; i++)
         {
             string[] t = Themen.Alle[i];
-            var tile = Put("Theme " + t[1], () => t[1], i % 4 * 170, 72 + i / 4 * 96, 162, 90, () => engine.Change(s => s.Theme = t[0]));
+            var tile = Put("Theme " + t[1], () => t[1], i % 4 * 170, 76 + i / 4 * 46, 162, 38, () => engine.Change(s => s.Theme = t[0]));
             tile.Theme = t;
             tile.Lit = () => engine.State.Theme == t[0];
         }
@@ -809,9 +804,15 @@ sealed class Pages : Canvas
         try
         {
             if (store) File.WriteAllText(dialog.FileName, engine.State.Save());
-            else if (new FileInfo(dialog.FileName).Length < 65536)
+            else
             {
-                var loaded = State.Load(File.ReadAllText(dialog.FileName));
+                string text = new FileInfo(dialog.FileName).Length < 65536 ? File.ReadAllText(dialog.FileName) : "";
+                if (!State.IsBackup(text))
+                {
+                    MessageBox.Show(Window.GetWindow(this), Sprache.T("Diese Datei ist beschädigt oder keine Sicherung vom Lichtzentrum. Deine Einstellungen bleiben unverändert."), "Lichtzentrum");
+                    return;
+                }
+                var loaded = State.Load(text);
                 loaded.Theme = engine.State.Theme;
                 loaded.Language = engine.State.Language;
                 engine.Replace(loaded);

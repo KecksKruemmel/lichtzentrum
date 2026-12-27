@@ -21,7 +21,12 @@ sealed class Game
     public double Frost;
     public double Light = 1;
     public string World = "";
-    public int Kills, Heads, Hits, Level;
+    public int Kills, Heads, Hits, Level, Assists, Stars;
+    public bool Own, Freeze;
+    public string Hand = "", Gun = "";
+    public int Clip;
+    public bool Slip, Parked, HighBeam, Landing, Stall;
+    public double Mach;
     public string Cue = "";
     public IntPtr Window;
 
@@ -35,7 +40,13 @@ sealed class Game
         bool own = Text(player, "steamid") != "" && Text(player, "steamid") == Text(Part(root, "provider"), "steamid");
         string bomb = Text(round, "bomb"), winner = Text(round, "win_team");
         var g = new Game { Name = "CS2", Team = Text(player, "team"), Planted = bomb == "planted" };
-        if (bomb == "exploded") g.Cue = "explosion";
+        g.Freeze = Text(round, "phase") == "freezetime";
+        var map = Part(root, "map");
+        string phase = Text(map, "phase");
+        double ours = Number(Part(map, g.Team == "CT" ? "team_ct" : "team_t"), "score"), theirs = Number(Part(map, g.Team == "CT" ? "team_t" : "team_ct"), "score");
+        if (phase == "gameover") g.Cue = g.Team == "" || ours == theirs ? "" : ours > theirs ? "matchsieg" : "matchniederlage";
+        else if (phase == "intermission") g.Cue = "halbzeit";
+        else if (bomb == "exploded") g.Cue = "explosion";
         else if (bomb == "defused") g.Cue = "entschärft";
         else if (winner != "" && g.Team != "") g.Cue = winner == g.Team ? "sieg" : "niederlage";
         if (!own || state == null) return g;
@@ -44,17 +55,41 @@ sealed class Game
         g.Flash = Unit(Number(state, "flashed") / 255);
         g.Burn = Unit(Number(state, "burning") / 255);
         g.Smoke = Number(state, "smoked") > 100;
+        g.Own = true;
+        var stats = Part(player, "match_stats");
+        g.Assists = (int)Number(stats, "assists");
+        g.Stars = (int)Number(stats, "mvps");
         g.Kills = (int)Number(state, "round_kills");
         g.Heads = (int)Number(state, "round_killhs");
         g.Fill = 1;
         var weapons = Part(player, "weapons");
         if (weapons != null)
+        {
+            var active = weapons.Values.OfType<Dictionary<string, object>>().FirstOrDefault(w => Text(w, "state") != "holstered");
+            g.Gun = Text(active, "name");
+            g.Clip = (int)Number(active, "ammo_clip");
+            g.Hand = Held(g.Gun, Text(active, "type"));
             foreach (var w in weapons.Values.OfType<Dictionary<string, object>>().Where(w => Text(w, "state") != "holstered" && Number(w, "ammo_clip_max") > 0))
             {
                 g.Fill = Unit(Number(w, "ammo_clip") / Number(w, "ammo_clip_max"));
                 g.Reload = Text(w, "state") == "reloading";
             }
+        }
         return g;
+    }
+
+    static string Held(string name, string type)
+    {
+        switch (name)
+        {
+            case "weapon_molotov": case "weapon_incgrenade": return "brand";
+            case "weapon_flashbang": return "blend";
+            case "weapon_smokegrenade": return "rauch";
+            case "weapon_hegrenade": case "weapon_decoy": return "granate";
+            case "weapon_c4": return "bombe";
+            case "weapon_taser": return "zeus";
+            default: return type == "Knife" ? "messer" : "";
+        }
     }
 
     public static Game WarThunder(string indicators, string flight)
@@ -78,6 +113,10 @@ sealed class Game
         g.Reload = Number(f, "Mfuel0, kg") > 0 && Number(f, "Mfuel, kg") / Number(f, "Mfuel0, kg") < 0.1;
         g.Hot = Get(f, "H, m") != null && sink < -15 && height < -sink * 7;
         g.Smoke = Number(f, "Ny") > 7;
+        g.Mach = Number(f, "M");
+        bool fast = Number(f, "TAS, km/h") > 60;
+        g.Landing = fast && Number(f, "gear, %") > 50;
+        g.Stall = fast && Number(f, "AoA, deg") > 20;
         return g;
     }
 
@@ -105,6 +144,9 @@ sealed class Game
         g.Right = (lights & 64) != 0;
         g.Shift = (lights & 1) != 0;
         g.Hot = number(24) > 118;
+        g.HighBeam = (lights & 2) != 0;
+        g.Parked = (lights & 4) != 0;
+        g.Slip = !off && (lights & (16 | 1024)) != 0;
         if (before == null) return g;
         g.Hits = before.Hits;
         if (seconds < 0.25 && before.Raw - speed > (brake > 0.3 ? 16 : 7)) g.Hits++;
@@ -127,7 +169,7 @@ sealed class Game
         return g;
     }
 
-    public static double SampleTime(int which) { return which == 0 ? 15 : which == 4 ? 20 : 10; }
+    public static double SampleTime(int which) { return which == 0 ? 26 : which == 2 ? 16 : which == 3 ? 14 : which == 4 ? 23 : 10; }
     public static readonly string[] Samples = { "CS2", "WAR THUNDER PANZER", "WAR THUNDER FLUG", "BEAMNG", "MINECRAFT", "BILD" };
     public static Game Sample(int which, double t)
     {
@@ -145,6 +187,15 @@ sealed class Game
                 g.Cue = t > 8.5 && t < 11 ? "entschärft" : "";
                 g.Smoke = t > 11 && t < 12.5;
                 g.Burn = t > 12.5 && t < 14 ? 1 : 0;
+                g.Own = true;
+                g.Gun = "probe";
+                g.Clip = t < 4 ? 30 - (int)(t * 7.5) : 30;
+                g.Assists = t > 7.3 ? 1 : 0;
+                g.Stars = t > 9.8 ? 1 : 0;
+                g.Freeze = t > 15 && t < 18;
+                if (t > 15) g.Health = 1;
+                if (t > 18 && t < 23) g.Hand = new[] { "messer", "brand", "blend", "rauch", "bombe" }[(int)(t - 18)];
+                if (t > 23.3) g.Cue = "matchsieg";
                 break;
             case 1:
                 g.Kind = "panzer";
@@ -157,7 +208,10 @@ sealed class Game
                 g.Fill = Unit(0.3 + t / 5);
                 g.Burn = t > 3.5 && t < 6 ? 1 : 0;
                 g.Extra = Unit(t < 7 ? t / 8 : 0.9 - (t - 7) / 3.4);
-                g.Hot = t > 8;
+                g.Hot = t > 8 && t < 10;
+                g.Mach = t > 5 && t < 7 ? 1.1 : 0.7;
+                g.Stall = t > 10 && t < 12;
+                g.Landing = t > 12.5;
                 break;
             case 3:
                 g.Kind = "auto";
@@ -167,7 +221,10 @@ sealed class Game
                 g.Shift = t < 7 && t % 2.3 > 2;
                 g.Hits = t > 7 ? 1 : 0;
                 g.Left = t > 8 && t % 0.7 < 0.35;
-                g.Brake = t > 7;
+                g.Brake = t > 7 && t < 10;
+                g.Slip = t > 10 && t < 11.5;
+                g.HighBeam = t > 11;
+                g.Parked = t > 12.5;
                 break;
             case 4:
                 g.Kind = "block";
@@ -176,7 +233,7 @@ sealed class Game
                 g.Wet = t > 3 && t < 5;
                 g.Extra = t > 3 && t < 5 ? 1 - (t - 3) / 2.5 : 1;
                 g.Health = t < 5 ? 1 : t < 6 ? 0.55 : t < 7.5 ? 0.2 : 0.8;
-                g.Fill = 0.7;
+                g.Fill = t > 20 ? 0.1 : 0.7;
                 g.Level = t > 1.2 ? 1 : 0;
                 g.Burn = t > 8.3 && t < 11 ? 1 : 0;
                 g.Lava = t > 9.6 && t < 11;
@@ -196,6 +253,8 @@ sealed class Game
         try { return new JavaScriptSerializer().DeserializeObject(json) as Dictionary<string, object>; }
         catch (ArgumentException) { return null; }
         catch (InvalidOperationException) { return null; }
+        catch (FormatException) { return null; }
+        catch (OverflowException) { return null; }
     }
 
     static object Get(Dictionary<string, object> d, string name) { object v; return d != null && d.TryGetValue(name, out v) ? v : null; }
@@ -258,7 +317,8 @@ static class Library
         string steam = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
         string list = steam == null ? "" : Path.Combine(steam, @"steamapps\libraryfolders.vdf");
         if (!File.Exists(list)) return new string[0];
-        return Regex.Matches(File.ReadAllText(list), "\"path\"\\s+\"([^\"]+)\"").Cast<Match>().Select(m => Path.Combine(m.Groups[1].Value.Replace(@"\\", @"\"), @"steamapps\common")).Where(Directory.Exists).ToArray();
+        string text = Try(() => new[] { File.ReadAllText(list) }).FirstOrDefault() ?? "";
+        return Regex.Matches(text, "\"path\"\\s+\"([^\"]+)\"").Cast<Match>().Select(m => Path.Combine(m.Groups[1].Value.Replace(@"\\", @"\"), @"steamapps\common")).Where(Directory.Exists).ToArray();
     }
 }
 
@@ -390,7 +450,7 @@ sealed class Games
             {
                 var call = open.GetContext();
                 string text = "";
-                if (call.Request.HttpMethod == "POST" && call.Request.ContentLength64 > 0 && call.Request.ContentLength64 <= Limit)
+                if (call.Request.HttpMethod == "POST" && call.Request.Headers["Origin"] == null && call.Request.ContentLength64 > 0 && call.Request.ContentLength64 <= Limit)
                     using (var reader = new StreamReader(call.Request.InputStream, Encoding.UTF8)) text = reader.ReadToEnd();
                 call.Response.StatusCode = 200;
                 if (call.Request.HttpMethod == "GET" && call.Request.Url.AbsolutePath == "/stand" && Report != null)
@@ -555,5 +615,5 @@ sealed class Games
         return clean.Substring(0, brace + 1) + "\n  \"" + key + "address\":\"127.0.0.1\",\n  \"" + key + "enabled\":true,\n  \"" + key + "port\":" + Port + (empty ? "" : ",") + clean.Substring(brace + 1);
     }
 
-    const string Config = "\"Lichtzentrum\"\r\n{\r\n\t\"uri\" \"" + Address + "\"\r\n\t\"timeout\" \"1.0\"\r\n\t\"buffer\" \"0.1\"\r\n\t\"throttle\" \"0.1\"\r\n\t\"heartbeat\" \"10.0\"\r\n\t\"data\"\r\n\t{\r\n\t\t\"provider\" \"1\"\r\n\t\t\"map\" \"1\"\r\n\t\t\"round\" \"1\"\r\n\t\t\"player_id\" \"1\"\r\n\t\t\"player_state\" \"1\"\r\n\t\t\"player_weapons\" \"1\"\r\n\t}\r\n}\r\n";
+    const string Config = "\"Lichtzentrum\"\r\n{\r\n\t\"uri\" \"" + Address + "\"\r\n\t\"timeout\" \"1.0\"\r\n\t\"buffer\" \"0.1\"\r\n\t\"throttle\" \"0.1\"\r\n\t\"heartbeat\" \"10.0\"\r\n\t\"data\"\r\n\t{\r\n\t\t\"provider\" \"1\"\r\n\t\t\"map\" \"1\"\r\n\t\t\"round\" \"1\"\r\n\t\t\"player_id\" \"1\"\r\n\t\t\"player_state\" \"1\"\r\n\t\t\"player_weapons\" \"1\"\r\n\t\t\"player_match_stats\" \"1\"\r\n\t}\r\n}\r\n";
 }

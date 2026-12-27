@@ -10,7 +10,7 @@ using System.Windows.Media;
 static class Ton
 {
     public static readonly SolidColorBrush Bright = new SolidColorBrush(), Soft = new SolidColorBrush(), Dim = new SolidColorBrush(), Grund = new SolidColorBrush(), Karte = new SolidColorBrush(), Leiste = new SolidColorBrush(),
-        Akzent = new SolidColorBrush(), Rand = new SolidColorBrush(), Bahn = new SolidColorBrush(), Hauch = new SolidColorBrush(), Wahl = new SolidColorBrush(), Knauf = new SolidColorBrush(), Fokus = new SolidColorBrush();
+        Akzent = new SolidColorBrush(), Rand = new SolidColorBrush(), Bahn = new SolidColorBrush(), Hauch = new SolidColorBrush(), Fokus = new SolidColorBrush();
     public static readonly Pen Linie = new Pen(Rand, 1), Tastatur = new Pen(Fokus, 1.5);
     static readonly FontFamily signs = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static string shown = "";
@@ -39,8 +39,6 @@ static class Ton
         Rand.Color = dark ? Color.FromArgb(20, 255, 255, 255) : Color.FromArgb(28, 0, 0, 0);
         Bahn.Color = Veil(text, 0.16);
         Hauch.Color = Veil(text, 0.05);
-        Wahl.Color = Veil(text, 0.09);
-        Knauf.Color = Colors.White;
     }
 
     public static void Sign(DrawingContext d, string sign, double x, double y, double size, Brush brush)
@@ -52,11 +50,12 @@ static class Ton
     public static void Switch(DrawingContext d, double x, double y, double on, double zoom = 1)
     {
         var at = new Rect(x, y - 10 * zoom, 36 * zoom, 20 * zoom);
-        d.DrawRoundedRectangle(Bahn, null, at, 10 * zoom, 10 * zoom);
+        double wide = 16 * zoom;
+        Stoff.Mulde(d, at, 4);
         d.PushOpacity(Math.Max(0, Math.Min(1, on)));
-        d.DrawRoundedRectangle(Akzent, null, at, 10 * zoom, 10 * zoom);
+        d.DrawRectangle(Akzent, null, new Rect(x + 7.5 * zoom, y - 5 * zoom, 2.5, 10 * zoom));
         d.Pop();
-        d.DrawEllipse(Knauf, null, new Point(x + (10 + 16 * on) * zoom, y), 7 * zoom, 7 * zoom);
+        Stoff.Griff(d, new Rect(x + 1.5 + (36 * zoom - 3 - wide) * on, at.Y + 1.5, wide, at.Height - 3), 3, false);
     }
 
     static ControlTemplate box;

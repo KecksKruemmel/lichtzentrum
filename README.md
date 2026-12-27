@@ -39,7 +39,7 @@ RAM-Licht geht nicht. Dafür bräuchte es einen Treiber tief im System, und den 
 
 ## Was drin steckt
 
-* 42 Effekte, einige davon reagieren auf Musik
+* 48 Effekte, einige davon reagieren auf Musik
 * Im Spiel reagiert das ganze Licht mit: Feuer, Lava, Frost, Gift, Treffer, Explosionen und mehr, je nachdem was das Spiel meldet
 * 12 Themes, hell und dunkel, die sofort umschalten
 * Sechs Sprachen: Deutsch, Englisch, Französisch, Spanisch, Polnisch, Türkisch
@@ -85,7 +85,7 @@ test.cmd
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-`install.ps1` kopiert die App nach `%LOCALAPPDATA%\Programs\Lichtzentrum`, legt Verknüpfungen an und startet sie ab jetzt mit Windows.
+`install.ps1` kopiert die App nach `%LOCALAPPDATA%\Programs\Lichtzentrum`, legt Verknüpfungen an und startet sie ab jetzt mit Windows. Beim Aktualisieren bleibt der Schalter „Mit Windows starten“, wie du ihn gestellt hast.
 
 Die Mod für Minecraft baust du mit JDK 25:
 

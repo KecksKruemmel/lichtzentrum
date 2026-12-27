@@ -21,6 +21,7 @@ sealed class Play
     public const double CueTime = 2.6;
     public double Health = 1, Fill = 1, Extra, Light = 1, Gain = 1, Flash, Burn, Hurt, Kill, Head, Rise, Bomb, Punch, CueAge = 9;
     public double Fog, Lava, Frost, Poison, Wither, Blow = 1, Fall;
+    public double Calm, Slip, Stall, Landing, Fire, Heal, Spawn, Assist, Star, Portal, Boom;
     public Game Now = new Game();
     public string Kind { get { return Now.Kind; } }
 
@@ -31,6 +32,7 @@ sealed class Play
         Burn = g.Kind == "auto" || g.Kind == "flug" || burn > Burn ? burn : Math.Max(burn, Burn - step / 1.6);
         moving |= Burn > burn;
         moving |= Near(ref Fog, g.Smoke ? 1 : 0, step) | Near(ref Lava, g.Lava ? 1 : 0, step) | Near(ref Frost, g.Frost, step) | Near(ref Poison, g.Poison ? 1 : 0, step) | Near(ref Wither, g.Wither ? 1 : 0, step);
+        moving |= Near(ref Calm, g.Freeze && g.Alive ? 1 : 0, step) | Near(ref Slip, g.Slip ? 1 : 0, step) | Near(ref Stall, g.Stall ? 1 : 0, step) | Near(ref Landing, g.Landing ? 1 : 0, step);
         return moving;
     }
 
@@ -247,6 +249,27 @@ static class Fx
             case "wolken":
                 double haze = Noise(x * 2.4 + phase * 0.18 + channel * 23, y * 1.2), lift = Noise(x * 4 - phase * 0.12, y * 2 + channel * 5 + 60);
                 return Rgb.Mix(shown, partner, Soft((haze - 0.25) * 2)) * (0.4 + 0.6 * lift);
+            case "kamin":
+                return Flames(x, y, phase, 0.85, keys, single, channel) * s.Bright;
+            case "polizei":
+                double siren = phase * 0.7 - Math.Floor(phase * 0.7), half = (single ? channel == 1 : x < 0.5) ? siren : (siren + 0.5) % 1;
+                return new Rgb(0.01, 0.06, 1) * (s.Bright * (0.05 + 0.95 * Math.Min(1, Bump(half, 0.14, 0.07) + Bump(half, 0.36, 0.07))));
+            case "neon":
+                int tube = (int)(x * 2.99) + channel * 41;
+                double hum = phase * 0.5 + Hash(tube, 2) * 5, moment = hum - Math.Floor(hum);
+                double weak = Hash(tube, (int)Math.Floor(hum)) > 0.7 && moment < 0.4 ? 0.25 + 0.75 * Noise(moment * 14, tube) : 1;
+                return Rgb.Mix(shown, partner, (int)(x * 2.99) == 1 ? 1 : 0) * weak;
+            case "lichterkette":
+                int bulb = (int)(x * (keys ? 12 : 16)) + (int)(y * 3.99) * 5 + channel * 3;
+                double shineOn = 0.5 + 0.5 * Math.Sin(phase * 1.1 + bulb * 2.4);
+                return new[] { red, gold, green, blue }[bulb & 3] * (s.Bright * (0.12 + 0.88 * shineOn * shineOn));
+            case "galaxie":
+                double arm = 0.5 + 0.5 * Math.Sin(Round * x * (channel == 0 ? 1 : 0.8) + y * 3 - phase * 0.35 + 2 * Noise(x * 3 + channel * 9, y * 2 + phase * 0.1));
+                int spot = (int)(x * 997) + (int)(y * 89) * 1009 + channel * 7919;
+                double wink = phase * 0.3 + Hash(spot, 1) * 6, glint = Hash(spot, (int)Math.Floor(wink)) > 0.82 ? Math.Pow(Math.Sin(Math.PI * (wink - Math.Floor(wink))), 4) : 0;
+                return Cap(Rgb.Mix(partner * 0.12, shown * 0.6, arm * arm) + new Rgb(1, 1, 1) * (0.7 * glint * s.Bright));
+            case "schimmer":
+                return Rgb.Mix(shown, partner, 0.22 * Noise(x * 2 + channel * 11, phase * 0.15 + y)) * (0.86 + 0.14 * Noise(x * 1.5 - phase * 0.1, channel * 5 + y));
             case "spiel":
                 return Match(s, x, y, single, channel);
             default:
@@ -262,16 +285,19 @@ static class Fx
     {
         switch (g.Kind)
         {
-            case "schuetze": return g.Alive && (g.Burn > 0 || g.Reload || g.Smoke || g.Health <= Weak);
+            case "schuetze": return g.Alive && (g.Burn > 0 || g.Reload || g.Smoke || g.Freeze || g.Hand == "bombe" || g.Health <= Weak);
             case "panzer": return g.Alive && g.Health <= Weak;
-            case "flug": return g.Burn > 0 || g.Hot || g.Reload;
-            case "auto": return g.Hot || g.Shift;
-            case "block": return g.Alive && (g.Burn > 0 || g.Lava || g.Frost > 0 || g.Poison || g.Wither || g.Wet || g.Health <= 0.3);
+            case "flug": return g.Burn > 0 || g.Hot || g.Reload || g.Landing || g.Stall;
+            case "auto": return g.Hot || g.Shift || g.Slip || g.Fill > Rush;
+            case "block": return g.Alive && (g.Burn > 0 || g.Lava || g.Frost > 0 || g.Poison || g.Wither || g.Wet || g.Fill < Hungry || g.Health <= 0.3);
             default: return false;
         }
     }
 
     const double Weak = 0.2;
+    const double Rush = 0.73, Hungry = 0.15;
+
+    static Rgb Wave(Rgb c, Rgb color, double left, double reach) { return left <= 0 ? c : Rgb.Mix(c, color, Soft(left * 1.6) * Soft(((1 - left) * 4 - reach) / 0.35 + 1)); }
 
     static double Gauge(double value, double x) { return 0.25 + 0.75 * Soft((value * 1.08 - x) / 0.08); }
     static double Throb(double now) { return 0.5 - 0.5 * Math.Cos(now * 7.5); }
@@ -299,13 +325,19 @@ static class Fx
         if (kill > 0)
         {
             Rgb win = p.Now.Kills >= 5 ? State.FromHsv((x * 300 + channel * 70 + s.Now * 160) % 360, 0.9, 1) : p.Head > 0 ? Rgb.Mix(gold, white, Math.Pow(Noise(x * 19 + channel * 7, y * 6 + s.Now * 5), 3)) : green;
-            c = Rgb.Mix(c, win, Soft(kill * 1.6) * Soft(((1 - kill) * 4 - reach) / 0.35 + 1));
+            c = Wave(c, win, kill, reach);
         }
+        c = Wave(c, new Rgb(0.05, 0.8, 1), p.Assist, reach);
+        c = Wave(c, own, p.Spawn, reach);
+        if (p.Star > 0) c = Wave(c, Rgb.Mix(gold * 0.5, white, Math.Pow(Noise(x * 21 + channel * 7, y * 7 + s.Now * 4), 4)), p.Star, reach);
+        if (p.Heal > 0) c = Rgb.Mix(c, Rgb.Mix(new Rgb(0.1, 1, 0.35), white, Math.Pow(Noise(x * 15 + channel * 9, y * 5 + s.Now * 3), 3)), 0.75 * Soft(p.Heal * 1.6) * Soft(((1 - p.Heal) * 3 - (keys ? 1 - y : reach)) / 0.4 + 1));
+        if (p.Portal > 0) c = Rgb.Mix(c, Rgb.Mix(new Rgb(0.2, 0.01, 0.5), new Rgb(0.75, 0.2, 1), Noise(x * 6 + s.Now * 1.5 + channel * 5, y * 4 - s.Now * 2)), Soft(p.Portal * 2) * Soft((reach - 1 + (1 - p.Portal) * 5) / 0.4));
+        if (p.Boom > 0) c = Rgb.Mix(c, Rgb.Mix(blue, white, Bump(reach, (1 - p.Boom) * 1.6, 0.22)), single ? Soft(p.Boom) : p.Boom * Soft(((1 - p.Boom) * 1.6 + 0.25 - reach) / 0.25));
         if (p.Rise > 0) c = Rgb.Mix(c, Rgb.Mix(new Rgb(0.5, 1, 0.05), gold, 0.5 * Noise(x * 9, y * 4 + s.Now * 3)), Soft(p.Rise * 1.6) * Soft(((1 - p.Rise) * 3 - (keys ? 1 - y : reach)) / 0.4 + 1));
         if (p.CueAge < Play.CueTime)
         {
             double t = p.CueAge / Play.CueTime;
-            Rgb cue = p.Now.Cue == "sieg" ? Rgb.Mix(green, gold, Soft(Noise(x * 9 + channel * 5, y * 4 - s.Now * 2) * 2 - 0.6)) : p.Now.Cue == "explosion" ? Rgb.Mix(white, Flames(x, y, s.Now, 1 - 0.6 * t, keys, single, channel), Soft(t * 6)) : p.Now.Cue == "entschärft" ? blue : new Rgb(0.7, 0.01, 0.01);
+            Rgb cue = p.Now.Cue == "matchsieg" ? Rgb.Mix(State.FromHsv((x * 360 + channel * 90 + s.Now * 120) % 360, 0.9, 1), gold, Noise(x * 11, y * 5 + s.Now * 3)) : p.Now.Cue == "halbzeit" ? Rgb.Mix(blue, orange, single ? channel - 1 : x) : p.Now.Cue == "sieg" ? Rgb.Mix(green, gold, Soft(Noise(x * 9 + channel * 5, y * 4 - s.Now * 2) * 2 - 0.6)) : p.Now.Cue == "explosion" ? Rgb.Mix(white, Flames(x, y, s.Now, 1 - 0.6 * t, keys, single, channel), Soft(t * 6)) : p.Now.Cue == "entschärft" ? blue : new Rgb(0.7, 0.01, 0.01);
             c = Rgb.Mix(c, cue, single ? Math.Sin(Math.PI * Math.Sqrt(t)) : Math.Max(Bump(Reach(x, y, keys, false), t * 1.5, 0.35), 0.95 * Math.Min(1, 2 * (1 - t)) * Soft((t * 1.5 - Reach(x, y, keys, false)) / 0.2)));
         }
         return Rgb.Mix(c, Rgb.Mix(new Rgb(0.6, 0.4, 1), white, Soft(p.Flash * 1.6)), p.Flash) * s.Bright;
@@ -322,10 +354,27 @@ static class Fx
         {
             c = (g.Kind == "schuetze" ? Rgb.Mix(red, other, Soft((p.Fill - 0.15) / 0.2)) : other) * Gauge(p.Fill, x);
             if (g.Reload) c = Rgb.Mix(other * 0.2, white, Bump(x, 0.5 - 0.5 * Math.Cos(now * 5), 0.15));
+            if (g.Hand != "") c = Held(g.Hand, now, x);
         }
         else c = life * Gauge(p.Health, x);
         if (g.Health <= Weak) c = Rgb.Mix(c, red, 0.7 * Throb(now));
+        if (p.Calm > 0) c = Rgb.Mix(c, team * (0.3 + 0.7 * Soft(0.5 - 0.5 * Math.Cos(now * 1.6 - x * 2))), 0.8 * p.Calm);
+        if (p.Fire > 0) c = Rgb.Mix(c, new Rgb(1, 0.5, 0.12), 0.6 * p.Fire * p.Fire);
         return Elements(c, p, now, x, y, single, channel);
+    }
+
+    static Rgb Held(string hand, double now, double x)
+    {
+        switch (hand)
+        {
+            case "brand": return Rgb.Mix(orange, gold, x);
+            case "blend": return white;
+            case "rauch": return new Rgb(0.4, 0.44, 0.5);
+            case "granate": return new Rgb(0.35, 1, 0.05);
+            case "zeus": return new Rgb(0.3, 0.6, 1);
+            case "bombe": return red * (0.35 + 0.65 * Throb(now * 0.6));
+            default: return new Rgb(0.6, 0.75, 1) * (0.45 + 0.55 * Bump(x, 0.5, 0.3));
+        }
     }
 
     static Rgb Elements(Rgb c, Play p, double now, double x, double y, bool single, int channel)
@@ -378,6 +427,10 @@ static class Fx
         else c = turn * Gauge(p.Extra, x);
         if (g.Brake && channel == 0) c = Rgb.Mix(c, red, 0.85);
         if (g.Shift && channel != 2) c = Rgb.Mix(c, white, 0.7 * Throb(now * 1.7));
+        if (g.Parked && (single ? channel == 2 : channel == 0 || y > 0.55)) c = Rgb.Mix(c, red, 0.8);
+        if (g.HighBeam && channel == 3 && y < 0.2) c = Rgb.Mix(c, new Rgb(0.6, 0.8, 1), 0.7);
+        if (p.Fill > Rush && !single) c = Rgb.Mix(c, white, 0.6 * Soft((p.Fill - Rush) / 0.15) * Math.Pow(Noise(Math.Abs(x - 0.5) * 9 - now * 5, Math.Floor(y * 5) * 7), 3));
+        if (p.Slip > 0) c = Rgb.Mix(c, gold, p.Slip * (0.25 + 0.6 * Noise(x * 8 + channel * 5, now * 5)));
         if (g.Hot) c = Rgb.Mix(c, red, 0.6 * Throb(now));
         bool side = !single && (g.Left && x < 0.2 || g.Right && x > 0.8);
         return side ? new Rgb(1, 0.3, 0) : c;
@@ -391,6 +444,8 @@ static class Fx
         Rgb c = !engine ? sky * (0.55 + 0.45 * (single ? 1 : 1 - y)) : p.Burn > 0 ? Flames(x, y, now, 1, channel == 3, single, channel) : push * (single ? 0.35 + 0.65 * p.Fill : Gauge(p.Fill, x));
         if (p.Fog > 0) c = c * (1 - 0.85 * p.Fog * (single ? 0.75 : Soft((Reach(x, y, channel == 3, false) - 0.15) / 0.5)));
         if (g.Reload && !engine) c = Rgb.Mix(c, gold, 0.6 * Throb(now * 0.6));
+        if (p.Landing > 0) c = Rgb.Mix(c, white, p.Landing * (single ? 0.5 * Throb(now * 0.5) : 0.85 * Bump(Reach(x, y, channel == 3, false), 1.2 - 1.4 * (now * 0.8 - Math.Floor(now * 0.8)), 0.16)));
+        if (p.Stall > 0) c = Rgb.Mix(c, orange, p.Stall * (0.3 + 0.7 * Noise(x * 6 + channel * 3, now * 5)) * (single ? 0.7 : Soft(Reach(x, y, channel == 3, false) * 1.3)));
         return g.Hot ? Rgb.Mix(c, red, 0.85 * Throb(now * 1.5)) : c;
     }
 
@@ -404,7 +459,7 @@ static class Fx
         if (channel == 3 && !single)
         {
             if (y < 0.3) c = red * Gauge(p.Health, x);
-            else if (y > 0.72) c = g.Wet ? new Rgb(0.2, 0.8, 1) * Gauge(p.Extra, x) : new Rgb(1, 0.3, 0.03) * Gauge(p.Fill, x);
+            else if (y > 0.72) c = g.Wet ? new Rgb(0.2, 0.8, 1) * Gauge(p.Extra, x) : new Rgb(1, 0.3, 0.03) * (Gauge(p.Fill, x) * (g.Fill < Hungry ? 0.3 + 0.7 * Throb(now * 0.5) : 1));
         }
         else if (channel == 0) c = world * Gauge(p.Health, x);
         else if (channel == 2) c = Rgb.Mix(red, world, Soft((p.Health - 0.1) / 0.5));

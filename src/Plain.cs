@@ -12,10 +12,9 @@ using System.Windows.Media.Imaging;
 
 sealed class Plain : Window
 {
-    const int W = 1280, H = 820, KnobX = 924, KnobY = 224, Nap = 3, Level = 4, Clock = 8;
+    const int W = 1280, H = 768, KnobX = 924, KnobY = 224, Nap = 3, Level = 4, Clock = 8;
     static readonly int[] dialX = { 812, 924, 1036, 1164, 262, 398, 534, 670, 1036, 1164 }, leverX = { 96, 196, 332, 468, 604, 812, 924 };
     static readonly string[] titles = Pages.Names.Concat(new[] { "Aussehen" }).ToArray();
-    static readonly string[] marks = { "alltag", "fokus", "film", "zocken", "party", "nacht" };
     static readonly Typeface text = new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), strong = new Typeface(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     static readonly Pen[] rainbow = Enumerable.Range(0, 72).Select(i => { var p = new Pen(new SolidColorBrush(Panel.Screen(State.FromHsv(i * 5, 0.8, 1))), 15); p.Freeze(); return p; }).ToArray();
     readonly Engine engine;
@@ -63,16 +62,16 @@ sealed class Plain : Window
         for (int i = 0; i < 14; i++)
         {
             string effect = State.Effects[i], name = Panel.effectNames[i];
-            Key("Effekt " + name, name, effect, 92.5 + 583 / 6.0 * (i % 7) - 44.5, 455 + i / 7 * 70, 89, Panel.EffectTips[i], () => engine.State.Effect == effect, null)
+            Key("Effekt " + name, name, 92.5 + 583 / 6.0 * (i % 7) - 44.5, 457 + i / 7 * 42, 89, Panel.EffectTips[i], () => engine.State.Effect == effect, null)
                 .Click += (s, e) => Edit(x => { x.Effect = effect; x.On = true; });
         }
         for (int i = 0; i < 6; i++)
         {
             int slot = i;
-            var scene = Key("Szene " + Panel.sceneNames[i], Panel.sceneNames[i], marks[i], 1111, 73 + 68 * i, 106, "Klick: Szene holen. Lang drücken: jetziges Licht als Szene speichern", () => engine.State.On && engine.State.Matches(engine.State.Scenes[slot]), () => Panel.Screen(State.Parse(engine.State.Scenes[slot].Substring(0, 6))));
+            var scene = Key("Szene " + Panel.sceneNames[i], Panel.sceneNames[i], 1106, 73 + 42 * i, 116, "Klick: Szene holen. Lang drücken: jetziges Licht als Szene speichern", () => engine.State.On && engine.State.Matches(engine.State.Scenes[slot]), () => Panel.Screen(State.Parse(engine.State.Scenes[slot].Substring(0, 6))));
             scene.Click += (s, e) => { second = false; Edit(x => x.Apply(x.Scenes[slot])); };
             scene.Long += () => Edit(x => x.Scenes[slot] = x.Capture());
-            Spot("Farbspeicher " + (i + 1), 812 + 44.8 * i, 622, 13, "Klick: Farbe holen. Lang drücken: Farbe speichern", () => Panel.Screen(State.Parse(engine.State.Memory[slot])), () => engine.State.Memory[slot] == Chosen(engine.State, engine.State.Brightness),
+            Spot("Farbspeicher " + (i + 1), 1127 + i % 3 * 37, 380 + i / 3 * 40, 13, "Klick: Farbe holen. Lang drücken: Farbe speichern", () => Panel.Screen(State.Parse(engine.State.Memory[slot])), () => engine.State.Memory[slot] == Chosen(engine.State, engine.State.Brightness),
                 () => Edit(x => { Panel.Choose(x, x.Memory[slot], second); x.On = true; }), () => Edit(x => x.Memory[slot] = Chosen(x, x.Brightness)));
         }
         for (int i = 0; i < 2; i++)
@@ -89,7 +88,7 @@ sealed class Plain : Window
         string[] dialNames = { "Sättigung", "Helligkeit", "Tempo", "Schlummer in Minuten", "Stärke PC", "Stärke 12 V · 1", "Stärke 12 V · 2", "Stärke Tastatur", "Zeitplan an um", "Zeitplan aus um" };
         for (int i = 0; i < dialX.Length; i++) Small(i, dialNames[i]);
 
-        hex = Ton.Box(new TextBox { Width = 282, Height = 60, MaxLength = 7, CharacterCasing = CharacterCasing.Upper, FontSize = 31, FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, Padding = new Thickness(8, 0, 8, 0) });
+        hex = Ton.Box(new TextBox { Width = 282, Height = 34, MaxLength = 7, CharacterCasing = CharacterCasing.Upper, FontSize = 15, TextAlignment = TextAlignment.Center, Padding = new Thickness(8, 0, 8, 0) });
         AutomationProperties.SetName(hex, Sprache.T("Farbwert"));
         Canvas.SetLeft(hex, 783);
         Canvas.SetTop(hex, 392);
@@ -112,7 +111,7 @@ sealed class Plain : Window
         Canvas.SetLeft(pages, 48);
         Canvas.SetTop(pages, 72);
         canvas.Children.Add(pages);
-        canvas.Children.Add(pill = new Sketch { Paint = d => Stoff.Reiter(d, new Rect(pillX.At, 23, Math.Max(2, pillW.At), 31), 7) });
+        canvas.Children.Add(pill = new Sketch { Paint = d => Stoff.Reiter(d, new Rect(pillX.At, 21, Math.Max(2, pillW.At), 34), 6) });
         gliders.Add((step, snap) =>
         {
             pillX.To = Canvas.GetLeft(tabs[pages.Page]);
@@ -124,11 +123,11 @@ sealed class Plain : Window
         for (int i = 0; i < tabs.Length; i++)
         {
             int page = i;
-            var tab = tabs[i] = Button("Seite " + titles[i], 0, 23, 40, 31, null);
+            var tab = tabs[i] = Button("Seite " + titles[i], 0, 21, 40, 34, null);
             tab.Paint = d =>
             {
                 bool here = pages.Page == page;
-                Write(d, Sprache.T(titles[page]), tab.ActualWidth / 2, 15.5, 12, here ? Ton.Bright : tab.IsMouseOver ? Ton.Soft : Ton.Dim, 0.5, here);
+                Write(d, Sprache.T(titles[page]), tab.ActualWidth / 2, 17, 13, here ? Ton.Akzent : tab.IsMouseOver ? Ton.Bright : Ton.Soft);
             };
             tab.Click += (s, e) => { pages.Go(page, Calm); Look(); };
         }
@@ -173,7 +172,7 @@ sealed class Plain : Window
     }
 
     static string Percent(double v) { return Math.Round(v * 100) + " %"; }
-    static int DialY(int i) { return i < Level ? 526 : 718; }
+    static int DialY(int i) { return i < Level ? 492 : 664; }
     string Chosen(State s, double value) { return State.ToHex(second ? State.FromHsv(s.SecondHue, s.SecondSaturation, value) : State.FromHsv(s.Hue, s.Saturation, value)); }
     void Edit(Action<State> change) { if (!syncing) engine.Change(change); }
 
@@ -200,9 +199,8 @@ sealed class Plain : Window
     void Speak()
     {
         spoken = Sprache.Code;
-        double[] wide = titles.Select(t => Set(Sprache.T(t), 12, Ton.Bright, true).Width).ToArray();
-        double left = 182, air = Math.Min(20, (730 - left - wide.Sum()) / wide.Length);
-        left = 730 - wide.Sum() - air * wide.Length;
+        double[] wide = titles.Select(t => Set(Sprache.T(t), 13, Ton.Bright, false).Width).ToArray();
+        double left = 176, air = Math.Min(24, (1160 - left - wide.Sum()) / wide.Length);
         for (int i = 0; i < tabs.Length; i++)
         {
             tabs[i].Width = wide[i] + air;
@@ -272,22 +270,20 @@ sealed class Plain : Window
     {
         Stoff.Platte(d, new Rect(37, 61, 694, 382), 16, true);
         d.DrawRoundedRectangle(Ton.Leiste, new Pen(Stoff.Tief, 3), new Rect(46.5, 70.5, 675, 363), 9, 9);
-        Stoff.Platte(d, new Rect(38, 636, 692, 158), 16, true);
-        Stoff.Platte(d, new Rect(764, 654, 468, 140), 16, true);
+        d.DrawRectangle(Ton.Rand, null, new Rect(0, 580, W, 1));
         Write(d, "Licht", 48, 38, 17, Ton.Bright, 0, true);
         Write(d, "zentrum", 48 + Set("Licht", 17, Ton.Bright, true).Width, 38, 17, Ton.Akzent, 0, true);
-        Write(d, Sprache.T("Kanäle"), 434, 616, 12.5, Ton.Dim);
-        Write(d, Sprache.T("Szenen"), 1164, 60, 12.5, Ton.Dim);
-        Write(d, Sprache.T("Speicher"), 1111, 622, 12.5, Ton.Dim, 0);
+        Write(d, Sprache.T("Szenen"), 1164, 58, 12.5, Ton.Dim);
+        Write(d, Sprache.T("Speicher"), 1164, 346, 12.5, Ton.Dim);
         Write(d, Sprache.T("Farbe 1"), 800, 370, 12, second ? Ton.Dim : Ton.Bright);
         Write(d, Sprache.T("Farbe 2"), 1048, 370, 12, second ? Ton.Bright : Ton.Dim);
         string[] arcs = { "Sättigung", "Helligkeit", "Tempo", "Schlummer", "An um", "Aus um" }, rows = { "PC", "12 V · 1", "12 V · 2", "Tastatur" };
-        for (int i = 0; i < arcs.Length; i++) Write(d, Sprache.T(arcs[i]), dialX[i < 4 ? i : i + 4], i < 4 ? 582 : 776, 12.5, Ton.Soft, 0.5, false, 104);
-        Write(d, Sprache.T("Licht"), 96, 776, 12.5, Ton.Soft);
-        for (int i = 0; i < 4; i++) Write(d, Sprache.T(rows[i]), leverX[i + 1] + 38, 776, 12.5, engine.Ready(i) ? Ton.Soft : Ton.Dim);
-        Write(d, Sprache.T("Sperre"), 812, 776, 12.5, Ton.Soft, 0.5, false, 104);
-        Write(d, Sprache.T("Zeitplan"), 924, 776, 12.5, Ton.Soft, 0.5, false, 104);
-        d.DrawRectangle(Ton.Rand, null, new Rect(148, 654, 1, 122));
+        for (int i = 0; i < arcs.Length; i++) Write(d, Sprache.T(arcs[i]), dialX[i < 4 ? i : i + 4], i < 4 ? 548 : 722, 12.5, Ton.Soft, 0.5, false, 104);
+        Write(d, Sprache.T("Licht"), 96, 722, 12.5, Ton.Soft);
+        for (int i = 0; i < 4; i++) Write(d, Sprache.T(rows[i]).Replace(" · ", " "), leverX[i + 1] + 38, 722, 12.5, engine.Ready(i) ? Ton.Soft : Ton.Dim);
+        Write(d, Sprache.T("Sperre"), 812, 722, 12.5, Ton.Soft, 0.5, false, 104);
+        Write(d, Sprache.T("Zeitplan"), 924, 722, 12.5, Ton.Soft, 0.5, false, 104);
+        d.DrawRectangle(Ton.Rand, null, new Rect(148, 600, 1, 134));
     }
 
     static Color Seen(Color c)
@@ -299,7 +295,7 @@ sealed class Plain : Window
     static Rect Track(int i)
     {
         double wide = i == 0 ? 34 : 26, high = i == 0 ? 62 : 50;
-        return new Rect(leverX[i] - wide / 2, 718 - high / 2, wide, high);
+        return new Rect(leverX[i] - wide / 2, 664 - high / 2, wide, high);
     }
 
     void Tracks(DrawingContext d)
@@ -307,20 +303,12 @@ sealed class Plain : Window
         for (int i = 0; i < leverX.Length; i++)
         {
             Rect at = Track(i);
-            Stoff.Mulde(d, at, at.Width / 2);
+            Stoff.Mulde(d, at, 6);
             double up = Math.Max(0, Math.Min(1, levers[i].At));
             if (up == 0) continue;
             d.PushOpacity(up);
             Color c = i > 4 ? Ton.Akzent.Color : Panel.Screen(Panel.Lift(i == 0 ? engine.Main : Panel.Mean(engine.Channels[i - 1])));
-            for (int k = 0; k < 3; k++)
-            {
-                var glow = at;
-                glow.Inflate(6 - 2 * k, 6 - 2 * k);
-                d.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(26, c.R, c.G, c.B)), null, glow, glow.Width / 2, glow.Width / 2);
-            }
-            var fill = at;
-            fill.Inflate(-2.5, -2.5);
-            d.DrawRoundedRectangle(new SolidColorBrush(c), Stoff.Hell ? Ton.Linie : null, fill, fill.Width / 2, fill.Width / 2);
+            d.DrawRoundedRectangle(new SolidColorBrush(Seen(c)), null, new Rect(leverX[i] - at.Width * 0.22, at.Bottom - at.Height * 0.24, at.Width * 0.44, 4), 1, 1);
             d.Pop();
         }
     }
@@ -330,7 +318,6 @@ sealed class Plain : Window
         Color c = Panel.Screen(engine.State.On ? Panel.Lift(second ? engine.State.Second : engine.Main) : new Rgb());
         var at = new Point(KnobX, KnobY);
         d.DrawEllipse(Stoff.Tief, null, at, 46, 46);
-        d.DrawEllipse(new RadialGradientBrush(Color.FromArgb(120, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B)) { GradientStops = { new GradientStop(Color.FromArgb(90, c.R, c.G, c.B), 0.72) } }, null, at, 58, 58);
         d.DrawEllipse(new SolidColorBrush(c), null, at, 42, 42);
     }
 
@@ -383,24 +370,17 @@ sealed class Plain : Window
         return pad;
     }
 
-    Pad Key(string name, string label, string mark, double x, double y, double w, string tip, Func<bool> lit, Func<Color> own)
+    Pad Key(string name, string label, double x, double y, double w, string tip, Func<bool> lit, Func<Color> own)
     {
-        var pad = Keep(new Pad { Corner = 11 }, name, x, y, w, 62, tip);
+        var pad = Keep(new Pad { Corner = 6 }, name, x, y, w, 36, tip);
         pad.Paint = d =>
         {
-            bool on = lit();
-            bool down = pad.IsPressed;
-            var all = new Rect(1.5, down ? 2.5 : 1.5, w - 3, 58);
-            Stoff.Platte(d, all, 12);
-            if (on || pad.IsMouseOver || down) d.DrawRoundedRectangle(on ? Ton.Wahl : Ton.Hauch, null, all, 12, 12);
-            if (on)
-            {
-                Color c = Ton.Akzent.Color;
-                d.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(70, c.R, c.G, c.B)), 5), all, 12, 12);
-                d.DrawRoundedRectangle(null, new Pen(Ton.Akzent, 1.75), all, 12, 12);
-            }
-            Zeichen.Draw(d, mark, w / 2, 23, own != null ? new SolidColorBrush(Seen(own())) : on ? Ton.Akzent : Ton.Soft);
-            Write(d, Sprache.T(label), w / 2, 47.5, 12, on ? Ton.Bright : Ton.Soft, 0.5, on, w - 10);
+            bool on = lit(), down = pad.IsPressed;
+            var all = new Rect(1, 1, w - 2, 33);
+            if (on || down) Stoff.Reiter(d, all, 6); else Stoff.Taste(d, all, 6);
+            if (pad.IsMouseOver && !on) d.DrawRoundedRectangle(Ton.Hauch, null, all, 6, 6);
+            if (own != null) d.DrawRoundedRectangle(new SolidColorBrush(own()), Ton.Linie, new Rect(13, 12, 11, 11), 2, 2);
+            Write(d, Sprache.T(label), own != null ? 34 : w / 2, 17.5, 13, on ? Ton.Akzent : Ton.Bright, own != null ? 0 : 0.5, false, own != null ? w - 42 : w - 10);
         };
         return pad;
     }
@@ -424,14 +404,12 @@ sealed class Plain : Window
     void Switch(int i, string name)
     {
         double w = i == 0 ? 60 : 44, h = i == 0 ? 72 : 60, wide = i == 0 ? 34 : 26;
-        var lever = Keep(new Lever(), name, leverX[i] - w / 2, 718 - h / 2, w, h, i == 5 ? "Dunkel, solange der PC gesperrt ist" : i == 6 ? "Schaltet zu den Uhrzeiten rechts an und aus" : null);
+        var lever = Keep(new Lever(), name, leverX[i] - w / 2, 664 - h / 2, w, h, i == 5 ? "Dunkel, solange der PC gesperrt ist" : i == 6 ? "Schaltet zu den Uhrzeiten rechts an und aus" : null);
         lever.Paint = d =>
         {
             Rect at = Track(i);
-            double r = wide / 2;
-            var thumb = new Point(w / 2, (h + at.Height) / 2 - r - (at.Height - 2 * r) * levers[i].At);
-            Stoff.Knopf(d, thumb, r - 3.5);
-            if (!Stoff.Hell) d.DrawEllipse(new SolidColorBrush(Color.FromArgb(105, 255, 255, 255)), null, thumb, r - 4.5, r - 4.5);
+            double tall = at.Height * 0.46;
+            Stoff.Griff(d, new Rect((w - at.Width) / 2 + 2, (h - at.Height) / 2 + 2 + (at.Height - 4 - tall) * (1 - levers[i].At), at.Width - 4, tall), 4, true);
         };
         lever.Switched += on => Edit(x =>
         {
@@ -494,8 +472,7 @@ sealed class Plain : Window
             {
                 double angle = k * 10 - 135;
                 bool lit = angle <= at + 0.5 && at > -134;
-                if (lit && on) Line(d, Ton.Wahl, 6.5, 43, 43, 35, 40, angle);
-                Line(d, lit ? (on ? Ton.Akzent : Ton.Dim) : Ton.Bahn, 3, 43, 43, 35, 40, angle);
+                Line(d, lit ? (on ? Ton.Akzent : Ton.Dim) : Ton.Bahn, 2, 43, 43, 35, 40, angle);
             }
             Stoff.Knopf(d, new Point(43, 43), 29);
             Line(d, on ? Ton.Akzent : Ton.Dim, 2.6, 43, 43, 24.5, 26.5, at);

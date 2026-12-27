@@ -11,7 +11,8 @@ sealed class State
 {
     public static readonly string[] Effects = { "fest", "verlauf", "glut", "atmen", "welle", "komet", "pegel", "cover", "aurora", "bunt", "sterne", "regen", "spektrum", "bild",
         "plasma", "lava", "matrix", "feuerwerk", "herz", "scanner", "ozean", "strudel", "bass", "temperatur", "tippen", "spur", "eigen",
-        "takt", "echo", "tonleiter", "bassring", "disco", "funken", "doppel", "konzert", "schnee", "gewitter", "kerze", "farbrad", "streifen", "sonne", "wolken" };
+        "takt", "echo", "tonleiter", "bassring", "disco", "funken", "doppel", "konzert", "schnee", "gewitter", "kerze", "farbrad", "streifen", "sonne", "wolken",
+        "kamin", "polizei", "neon", "lichterkette", "galaxie", "schimmer" };
     public static readonly string[] SceneNames = { "alltag", "fokus", "film", "zocken", "party", "nacht" };
     static readonly string[] timeless = { "fest", "verlauf" };
 
@@ -137,6 +138,14 @@ sealed class State
         On = true;
     }
 
+    public void Return(string scene, string old, bool on)
+    {
+        if (scene == null || !Matches(scene, false)) return;
+        on &= On;
+        Apply(old);
+        On = on;
+    }
+
     public bool Matches(string scene) { return Matches(scene, true); }
 
     public bool Matches(string scene, bool bright)
@@ -205,6 +214,8 @@ sealed class State
             + "\r\nwechsel=" + Cycle + "\r\nwechsel_effekte=" + (CycleEffects ? 1 : 0) + "\r\nleerlauf=" + Idle + "\r\ntastenkuerzel=" + (Hotkeys ? 1 : 0)
             + "\r\nspiele=" + (Games ? 1 : 0) + "\r\nstumm=" + string.Join("|", Mute) + "\r\nabgleich=" + string.Join(",", Gains.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture))) + "\r\nthema=" + Theme + "\r\nsprache=" + Language + "\r\n";
     }
+
+    public static bool IsBackup(string text) { return text.EndsWith("\n", StringComparison.Ordinal) && new[] { "farbton=", "effekt=", "szenen=" }.All(k => ("\n" + text).Contains("\n" + k)); }
 
     public static State Load(string text)
     {
@@ -317,6 +328,7 @@ sealed class Engine
     readonly object plays = new object();
     Game game;
     double hurtAt = -9, killAt = -9, headAt = -9, levelAt = -9, cueAt = -9, punchAt = -9, diedAt = -9, blow = 1, plantedAt;
+    double shotAt = -9, healAt = -9, bornAt = -9, assistAt = -9, starAt = -9, portalAt = -9, boomAt = -9;
     int punches;
     volatile Stroke[] strokes = new Stroke[0];
     readonly object naps = new object();
@@ -384,6 +396,16 @@ sealed class Engine
                     blow = next.Hits > game.Hits ? 1 : Math.Min(1, 0.4 + (game.Health - next.Health) * 1.5);
                 }
                 if (game.Alive && !next.Alive) diedAt = now;
+                if (!game.Alive && next.Alive) bornAt = now;
+                if (game.Alive && next.Kind != "schuetze" && next.Health > game.Health + 0.09) healAt = now;
+                if (game.Own && next.Own)
+                {
+                    if (next.Gun == game.Gun && next.Clip < game.Clip && !next.Reload) shotAt = now;
+                    if (next.Assists > game.Assists) assistAt = now;
+                    if (next.Stars > game.Stars) starAt = now;
+                }
+                if (next.Kind == "block" && next.World != game.World) portalAt = now;
+                if (next.Mach >= 1 && game.Mach < 1 && now - boomAt > 8) boomAt = now;
                 if (next.Kills > game.Kills) killAt = now;
                 if (next.Heads > game.Heads) headAt = now;
                 if (next.Level > game.Level) levelAt = now;
@@ -614,9 +636,16 @@ sealed class Engine
             p.Head = Math.Max(0, 1 - (now - headAt) / 1.6);
             p.Rise = Math.Max(0, 1 - (now - levelAt) / 1.8);
             p.CueAge = now - cueAt;
+            p.Fire = Math.Max(0, 1 - (now - shotAt) / 0.5);
+            p.Heal = Math.Max(0, 1 - (now - healAt) / 1.5);
+            p.Spawn = Math.Max(0, 1 - (now - bornAt) / 1.4);
+            p.Assist = Math.Max(0, 1 - (now - assistAt) / 1.2);
+            p.Star = Math.Max(0, 1 - (now - starAt) / 2.4);
+            p.Portal = Math.Max(0, 1 - (now - portalAt) / 2.2);
+            p.Boom = Math.Max(0, 1 - (now - boomAt) / 1.4);
             double since = Math.Min(40, now - plantedAt);
             p.Bomb = game.Planted ? 0.5 - 0.5 * Math.Cos(2 * Math.PI * (since + since * since * 0.0175)) : 0;
-            busy |= p.Flash > game.Flash || p.Fall > 0 || p.Hurt > 0 || p.Kill > 0 || p.Head > 0 || p.Rise > 0 || p.CueAge < global::Play.CueTime || game.Planted && since < 40 || Fx.Stirs(game);
+            busy |= p.Flash > game.Flash || p.Fall > 0 || p.Hurt > 0 || p.Kill > 0 || p.Head > 0 || p.Rise > 0 || p.Fire + p.Heal + p.Spawn + p.Assist + p.Star + p.Portal + p.Boom > 0 || p.CueAge < global::Play.CueTime || game.Planted && since < 40 || Fx.Stirs(game);
             return true;
         }
     }
